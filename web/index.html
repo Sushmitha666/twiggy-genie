@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9efea;color:#14231d;font:16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+header{background:#0f4d3a;color:#fff;padding:14px 24px;font-weight:800;font-size:22px}
+[hidden]{display:none!important}input,select,button{font:inherit;padding:11px 14px;border:1.5px solid #14231d;border-radius:8px;background:#fff;color:#14231d}
+button{cursor:pointer;font-weight:600;background:#f2b01e}:focus-visible{outline:3px solid #c3341f;outline-offset:2px}
+#join{max-width:420px;margin:40px auto;padding:0 20px;display:grid;gap:12px}h1{font-size:34px;line-height:1.1;margin:0;font-weight:800}
+#app{display:grid;grid-template-columns:1fr 320px;gap:32px;max-width:1040px;margin:auto;padding:24px}
+#log{min-height:55vh;display:flex;flex-direction:column;gap:10px}
+.me{align-self:flex-end;background:#0f4d3a;color:#fff;padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:80%}
+.genie{max-width:80%;font-size:18px}.step{font-size:13px;color:#4d6258}
+#ask{display:flex;gap:8px;position:sticky;bottom:0;background:#e9efea;padding:12px 0}#text{flex:1;min-width:0}
+aside{align-self:start;position:sticky;top:20px;background:#fff;padding:20px 20px 28px;font-variant-numeric:tabular-nums;
+ -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%}
+aside h2{margin:0 0 12px;font-size:20px}.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #9aaca2}
+.total{font-weight:800;font-size:22px;margin:12px 0}#yes{width:100%}
+@media(max-width:720px){#app{grid-template-columns:1fr;padding:14px}aside{position:static;order:-1}}
+</style>
+<header>Twiggy Genie</header>
+<form id="join">
+ <h1>Tell us once what you can’t eat.</h1><p>Genie keeps it off your plate, every order.</p>
+ <input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" minlength="8" required>
+ <select id="diet" aria-label="Diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">I eat everything</option></select>
+ <select id="city" aria-label="City"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+ <input id="allergens" placeholder="Allergies, like peanut, dairy"><input id="address" placeholder="Delivery address"><input id="budget" type="number" value="500" aria-label="Usual budget in rupees">
+ <button value="signup">Create account</button><button value="login">Log in</button><p id="err" role="alert"></p>
+</form>
+<main id="app" hidden>
+ <section><div id="log" aria-live="polite"><div class="genie">What are you hungry for?</div></div>
+  <form id="ask"><input id="text" aria-label="Message Genie" placeholder="Spicy, under ₹300, no peanuts" autocomplete="off"><button>Send</button></form></section>
+ <aside><h2>Your order</h2><div id="lines">Nothing here yet.</div><div id="total" class="total"></div><button id="yes" hidden>Yes, place this order</button><p id="status"></p></aside>
+</main>
+<script>
+const $=id=>document.getElementById(id);let token,busy=false,timer;
+const add=(cls,t)=>{const d=document.createElement('div');d.className=cls;d.textContent=t;$('log').append(d);d.scrollIntoView({block:'nearest'})};
+const post=(url,body)=>fetch(url,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body)});
+$('join').onsubmit=async e=>{e.preventDefault();
+ const r=await post('/api/'+e.submitter.value,{email:$('email').value,password:$('pw').value,profile:{diet:$('diet').value,city:$('city').value,address:$('address').value,budget:+$('budget').value,allergens:$('allergens').value.split(',').map(s=>s.trim()).filter(Boolean)}});
+ const d=await r.json();if(!r.ok)return $('err').textContent=d.error||'Please check your details.';
+ token=d.token;$('join').hidden=true;$('app').hidden=false};
+function cart(c){$('lines').textContent=c.items.length?'':'Nothing here yet.';
+ for(const i of c.items){const row=document.createElement('div');row.className='row';for(const t of[i.qty+' × '+i.name,'₹'+i.amount]){const s=document.createElement('span');s.textContent=t;row.append(s)}$('lines').append(row)}
+ $('total').textContent=c.items.length?'Total ₹'+c.total:'';$('yes').hidden=true}
+const steps={search_restaurants:'Looking through kitchens near you',get_menu:'Reading the menu',add_to_cart:'Updating your order',view_cart:'Checking your order',preview_order:'Preparing your bill',track_order:'Finding your rider',cancel_order:'Cancelling'};
+async function send(text){if(busy||!text.trim())return;busy=true;add('me',text);$('yes').hidden=true;
+ try{const r=await post('/api/chat',{text});if(!r.ok)throw 0;const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+  for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const parts=buf.split('\n');buf=parts.pop();
+   for(const p of parts){const{type,data}=JSON.parse(p);
+    if(type=='tool')add('step',(steps[data.name]||data.name)+' ('+data.name+')');
+    if(type=='text')add('genie',data);
+    if(type=='cart')cart(data);
+    if(type=='preview'){cart(data);$('status').textContent='Arrives in about '+data.eta_minutes+' minutes.'+(data.over_budget?' This is over your usual budget.':'');$('yes').hidden=false}
+    if(type=='order')$('status').textContent='Order '+data.order_id+' placed.'}}}
+ catch{add('genie','We lost the connection. Please send that again.')}busy=false}
+$('ask').onsubmit=e=>{e.preventDefault();send($('text').value);$('text').value=''};$('yes').onclick=()=>send('yes');
+</script></html>
