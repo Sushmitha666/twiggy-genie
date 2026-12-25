@@ -2,10 +2,10 @@ import secrets
 from contextlib import asynccontextmanager
 from typing import Any
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
 from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.transport_security import TransportSecuritySettings
-import core
+import core, agent, json, os, logging
 
 mcp = FastMCP("twiggy", stateless_http=True, json_response=True,
               transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
@@ -81,5 +81,23 @@ async def require_token(request: Request, call_next):
         try: core.user_for(request.headers.get("authorization", "")[7:])
         except core.Refused as e: return JSONResponse({"error": str(e)}, 401)
     return await call_next(request)
+
+@app.get("/")
+def home(): return FileResponse("web/index.html")
+
+@app.post("/api/chat")
+async def chat(body: dict, request: Request):
+    token = request.headers.get("authorization", "")[7:]
+    _, profile = core.user_for(token)
+    url = f"http://127.0.0.1:{os.getenv('PORT', '8000')}/mcp"
+    async def lines():
+        try:
+            async for event in agent.turn(token, profile, body["text"][:500], url):
+                yield json.dumps(event) + "\n"
+        except Exception:
+            logging.exception("chat failed")
+            agent.SESSIONS.pop(token, None)
+            yield json.dumps({"type": "text", "data": "Genie couldn't finish that. Please try again in a minute."}) + "\n"
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
 
 app.mount("/", mcp.streamable_http_app())
