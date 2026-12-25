@@ -1,0 +1,85 @@
+import secrets
+from contextlib import asynccontextmanager
+from typing import Any
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from mcp.server.fastmcp import FastMCP, Context
+from mcp.server.transport_security import TransportSecuritySettings
+import core
+
+mcp = FastMCP("twiggy", stateless_http=True, json_response=True,
+              transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
+
+def me(ctx: Context):
+    return core.user_for(ctx.request_context.request.headers.get("authorization", "")[7:])
+
+@mcp.tool()
+def search_restaurants(ctx: Context, query: str = "", cuisine: str = "", veg_only: bool = False, max_price: int | None = None,
+                       min_rating: float = 0, max_eta: int | None = None, min_spice: int = 1) -> list[dict[str, Any]]:
+    """Find safe dishes from open restaurants. Already filtered for the user's diet and allergies."""
+    return core.search(me(ctx)[1], query, cuisine, veg_only, max_price, min_rating, max_eta, min_spice)
+
+@mcp.tool()
+def get_menu(ctx: Context, restaurant_id: str) -> list[dict[str, Any]]:
+    """A restaurant's menu, showing only what this user can safely eat."""
+    return core.menu(me(ctx)[1], restaurant_id)
+
+@mcp.tool()
+def add_to_cart(ctx: Context, dish_id: str, quantity: int = 1) -> dict[str, Any]:
+    """Set how many of a dish are in the cart. 0 removes it."""
+    return core.add(*me(ctx), dish_id, quantity)
+
+@mcp.tool()
+def view_cart(ctx: Context) -> dict[str, Any]:
+    """Show the cart."""
+    return core.cart(*me(ctx))
+
+@mcp.tool()
+def preview_order(ctx: Context) -> dict[str, Any]:
+    """Show the bill and get a confirmation_id. Show this to the user and wait for their yes."""
+    return core.preview(*me(ctx))
+
+@mcp.tool()
+def place_order(ctx: Context, confirmation_id: str, approved_total: int | None = None) -> dict[str, Any]:
+    """Order only after the user says yes. Above ₹2000, pass the total they approved a second time."""
+    return core.place(*me(ctx), confirmation_id, approved_total)
+
+@mcp.tool()
+def track_order(ctx: Context, order_id: str) -> dict[str, Any]:
+    """Where the order is now."""
+    return core.track(me(ctx)[0], order_id)
+
+@mcp.tool()
+def cancel_order(ctx: Context, order_id: str) -> dict[str, Any]:
+    """Cancel before the kitchen starts."""
+    return core.cancel(me(ctx)[0], order_id)
+
+@asynccontextmanager
+async def lifespan(_):
+    async with mcp.session_manager.run(): yield
+
+app = FastAPI(title="Twiggy", lifespan=lifespan)
+
+@app.exception_handler(core.Refused)
+def refused(_, e): return JSONResponse({"error": str(e)}, 400)
+
+@app.post("/api/eval/token")
+def eval_token(profile: dict):
+    return {"token": core.create_user(f"eval-{secrets.token_hex(8)}@test", secrets.token_hex(8), profile)}
+
+@app.post("/api/signup")
+def signup(body: dict):
+    if core.q("select 1 from users where email=?", body["email"]): raise core.Refused("That email already has an account.")
+    return {"token": core.create_user(body["email"], body["password"], body.get("profile", {}))}
+
+@app.post("/api/login")
+def login(body: dict): return {"token": core.login(body["email"], body["password"])}
+
+@app.middleware("http")
+async def require_token(request: Request, call_next):
+    if request.url.path.startswith("/mcp"):
+        try: core.user_for(request.headers.get("authorization", "")[7:])
+        except core.Refused as e: return JSONResponse({"error": str(e)}, 401)
+    return await call_next(request)
+
+app.mount("/", mcp.streamable_http_app())
