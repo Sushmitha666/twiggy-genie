@@ -6,6 +6,12 @@ Food ordering where your allergies and diet are rules, not suggestions.
 ## What you can do
 Sign up with your diet, allergies, city and budget. Ask in your own words. Genie finds a safe dish, shows the bill and waits for your yes.
 
+## Also built
+- **Live order tracking:** each stage appears in the chat (Server-Sent Events).
+- **Voice ordering:** tap Speak in Chrome; Genie reads its reply aloud.
+- **Hinglish:** ask in Hindi written in English letters.
+- **Time-of-day greeting**, past orders and one-tap reorder.
+  
 ## Get a test token
     curl -X POST https://twiggy-genie-17u7.onrender.com/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 
