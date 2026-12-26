@@ -28,11 +28,11 @@ aside h2{margin:0 0 12px;font-size:20px}.row{display:flex;justify-content:space-
 </form>
 <main id="app" hidden>
  <section><div id="log" aria-live="polite"><div class="genie">What are you hungry for?</div></div>
-  <form id="ask"><input id="text" aria-label="Message Genie" placeholder="Spicy, under ₹300, no peanuts" autocomplete="off"><button>Send</button></form></section>
+  <form id="ask"><input id="text" aria-label="Message Genie" placeholder="Spicy, under ₹300, no peanuts" autocomplete="off"><button type="button" id="mic" aria-label="Speak your order" hidden>🎤 Speak</button><button>Send</button></form></section>
  <aside><h2>Your order</h2><div id="lines">Nothing here yet.</div><div id="total" class="total"></div><button id="yes" hidden>Yes, place this order</button><p id="status"></p></aside>
 </main>
 <script>
-const $=id=>document.getElementById(id);let token,busy=false,timer;
+const $=id=>document.getElementById(id);let token,busy=false,spoken=false;
 const add=(cls,t)=>{const d=document.createElement('div');d.className=cls;d.textContent=t;$('log').append(d);d.scrollIntoView({block:'nearest'})};
 const post=(url,body)=>fetch(url,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify(body)});
 $('join').onsubmit=async e=>{e.preventDefault();
@@ -48,10 +48,21 @@ async function send(text){if(busy||!text.trim())return;busy=true;add('me',text);
   for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const parts=buf.split('\n');buf=parts.pop();
    for(const p of parts){const{type,data}=JSON.parse(p);
     if(type=='tool')add('step',(steps[data.name]||data.name)+' ('+data.name+')');
-    if(type=='text')add('genie',data);
+    if(type=='text'){add('genie',data);if(spoken)speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(data),{lang:'en-IN'}))}
     if(type=='cart')cart(data);
     if(type=='preview'){cart(data);$('status').textContent='Arrives in about '+data.eta_minutes+' minutes.'+(data.over_budget?' This is over your usual budget.':'');$('yes').hidden=false}
-    if(type=='order')$('status').textContent='Order '+data.order_id+' placed.'}}}
+    if(type=='order'){$('status').textContent='Order '+data.order_id+' placed.';follow(data.order_id)}}}}
  catch{add('genie','We lost the connection. Please send that again.')}busy=false}
-$('ask').onsubmit=e=>{e.preventDefault();send($('text').value);$('text').value=''};$('yes').onclick=()=>send('yes');
+const stages={PLACED:'Order placed',ACCEPTED:'The kitchen has accepted it',PREPARING:'Your food is being cooked',OUT_FOR_DELIVERY:'Your rider is on the way',DELIVERED:'Delivered. Enjoy your meal!',CANCELLED:'Order cancelled'};
+async function follow(id){const r=await fetch('/api/orders/'+id+'/events',{headers:{authorization:'Bearer '+token}});if(!r.ok)return;
+ const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
+ for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const parts=buf.split('\n\n');buf=parts.pop();
+  for(const p of parts){const s=stages[p.slice(6)];add('step',s);$('status').textContent=s}}}
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Speech){const ear=new Speech();ear.lang='en-IN';$('mic').hidden=false;
+ $('mic').onclick=()=>{if(busy)return;speechSynthesis.cancel();$('mic').textContent='Listening…';try{ear.start()}catch{}};
+ ear.onresult=e=>{spoken=true;send(e.results[0][0].transcript)};
+ ear.onerror=()=>add('step','I couldn’t hear that. Check the microphone permission, or type instead.');
+ ear.onend=()=>$('mic').textContent='🎤 Speak'}
+$('ask').onsubmit=e=>{e.preventDefault();spoken=false;send($('text').value);$('text').value=''};$('yes').onclick=()=>send('yes');
 </script></html>
