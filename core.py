@@ -31,6 +31,9 @@ def clean_profile(p):
     if diet not in ("veg", "jain", "eggetarian", "nonveg"):
         raise Refused("Diet must be veg, jain, eggetarian or nonveg.")
     allergens = [ALIASES.get(a.lower().strip(), a.lower().strip()) for a in p.get("allergens", [])]
+    known = set(NAME_HINTS) | {a for d in DISHES.values() for a in d["allergens"]}
+    if unknown := set(allergens) - known:
+        raise Refused(f"We don't recognise this allergy: {', '.join(unknown)}. Choose from {', '.join(sorted(known))}.")
     city = p.get("city", "Bengaluru")
     local = [r for r in RESTAURANTS.values() if r["city"].lower() == city.lower()]
     if not local: raise Refused(f"We don't deliver in {city} yet.")
