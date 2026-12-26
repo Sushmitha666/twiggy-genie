@@ -841,7 +841,7 @@ function bill(d){
 // Dish keyword -> Wikipedia article. Most specific words come first.
 const WIKI=[['masala dosa','Masala_dosa'],['dosa','Dosa_(food)'],['idli','Idli'],['vada pav','Vada_pav'],['vada','Vada_(food)'],['uttapam','Uttapam'],['upma','Upma'],['pongal','Pongal_(dish)'],['poha','Poha_(food)'],
 ['biryani','Biryani'],['pulao','Pilaf'],['curd rice','Curd_rice'],['lemon rice','Lemon_rice'],['fried rice','Fried_rice'],['khichdi','Khichdi'],['rajma','Rajma'],['rice','Cooked_rice'],
-['paneer tikka','Paneer_tikka'],['palak','Palak_paneer'],['butter masala','Paneer_makhani'],['paneer','Paneer'],['paratha','Paratha'],['naan','Naan'],['roti','Roti'],['chapati','Chapati'],['poori','Puri_(food)'],['puri','Puri_(food)'],['chole','Chana_masala'],['chana','Chana_masala'],['dal','Dal'],['sambar','Sambar_(dish)'],
+['paneer tikka','Paneer_tikka'],['palak','Palak_paneer'],['butter masala','Paneer_makhani'],['paneer','Paneer'],['paratha','Paratha'],['naan','Naan'],['roti','Roti'],['chapati','Chapati'],['poori','Puri_(food)'],['puri','Puri_(food)'],['chole','Chana_masala'],['chana','Chana_masala'],['dal makhani','Dal_makhani'],['dal','Dal'],['sambar','Sambar_(dish)'],
 ['pani puri','Panipuri'],['bhel','Bhelpuri'],['chaat','Chaat'],['samosa','Samosa'],['pakora','Pakora'],['pav bhaji','Pav_bhaji'],['dhokla','Dhokla'],['momo','Momo_(food)'],['noodle','Chow_mein'],['manchurian','Gobi_manchurian'],['pizza','Pizza'],['burger','Hamburger'],['sandwich','Sandwich'],['pasta','Pasta'],['salad','Salad'],['soup','Soup'],
 ['butter chicken','Butter_chicken'],['tandoori','Tandoori_chicken'],['chicken','Chicken_curry'],['egg','Egg_curry'],['fish','Fish_curry'],['prawn','Prawn_curry'],
 ['jamun','Gulab_jamun'],['rasmalai','Ras_malai'],['rasgulla','Rasgulla'],['jalebi','Jalebi'],['halwa','Halva'],['kheer','Kheer'],['lassi','Lassi'],['coffee','Indian_filter_coffee'],['chai','Masala_chai']];
@@ -873,7 +873,7 @@ function art(item){
   };
   const wiki=()=>wikiPhoto(name).then(src=>load(src,none));
   if(/\b(kadai|kadhai|karahi)\s+paneer|paneer\s+(kadai|kadhai|karahi)\b/i.test(name)||wikiPage(name)==='Paneer')load(KADAI_PANEER,wiki);
-  else load(typeof item==='object'?item?.image_url:null,wiki);
+  else load(typeof item==='object'&&wikiPage(name)!=='Dal_makhani'?item?.image_url:null,wiki);
   return d;
 }
 
@@ -1009,7 +1009,17 @@ async function follow(id){
 }
 
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-function listen(use){const ear=new Speech();ear.lang='en-IN';ear.onresult=e=>use(e.results[0][0].transcript);ear.onerror=()=>alertBar('Could not hear that. Check mic or type.');ear.start()}
+let ear;
+function listen(use){
+  if(ear)return ear.stop();
+  if(!isSecureContext)return alertBar('Mic needs https or http://localhost.');
+  const why={'not-allowed':'Mic blocked. Allow it from the icon in the address bar.','service-not-allowed':'This browser does not allow speech recognition.','no-speech':'No speech heard. Try again.','audio-capture':'No microphone found.','network':'Speech service unreachable. Check your internet.'};
+  const r=new Speech();r.lang='en-IN';
+  r.onresult=e=>use(e.results[0][0].transcript);
+  r.onerror=e=>{if(e.error!=='aborted')alertBar(why[e.error]||'Mic error: '+e.error)};
+  r.onend=()=>ear=null;
+  try{r.start();ear=r;alertBar('Listening… speak now.')}catch{alertBar('Could not start the mic. Try again.')}
+}
 if(Speech){$('mic').hidden=false;$('mic').onclick=()=>{speechSynthesis.cancel();listen(t=>{spoken=true;send(t)})}}else $('vq').hidden=true;
 $('vq').onclick=()=>listen(t=>{$('q').value=t.replace(/[.?]$/,'');$('find').requestSubmit()});
 $('find').onsubmit=e=>{e.preventDefault();tab('home');picks('q='+encodeURIComponent($('q').value));$('rtitle').scrollIntoView?.()};
