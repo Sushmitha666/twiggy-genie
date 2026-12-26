@@ -7,7 +7,7 @@ header{background:#0f4d3a;color:#fff;padding:14px 24px;font-weight:800;font-size
 button{cursor:pointer;font-weight:600;background:#f2b01e}:focus-visible{outline:3px solid #c3341f;outline-offset:2px}
 #join{max-width:420px;margin:40px auto;padding:0 20px;display:grid;gap:12px}h1{font-size:34px;line-height:1.1;margin:0;font-weight:800}
 #app{display:grid;grid-template-columns:1fr 320px;gap:32px;max-width:1040px;margin:auto;padding:24px}
-#log{min-height:55vh;display:flex;flex-direction:column;gap:10px}
+#log{min-height:120px;display:flex;flex-direction:column;gap:10px}
 .me{align-self:flex-end;background:#0f4d3a;color:#fff;padding:10px 16px;border-radius:18px 18px 4px 18px;max-width:80%}
 .genie{max-width:80%;font-size:18px}.step{font-size:13px;color:#4d6258}
 #ask{display:flex;gap:8px;position:sticky;bottom:0;background:#e9efea;padding:12px 0}#text{flex:1;min-width:0}
@@ -16,8 +16,12 @@ aside{align-self:start;position:sticky;top:20px;background:#fff;padding:20px 20p
 aside h2{margin:0 0 12px;font-size:20px}.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed #9aaca2}
 .total{font-weight:800;font-size:22px;margin:12px 0}#yes{width:100%}
 @media(max-width:720px){#app{grid-template-columns:1fr;padding:14px}aside{position:static;order:-1}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button,.small{background:#fff;padding:6px 14px;border-radius:99px;font-size:14px}
+#dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 24px}
+.card{background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}.card b{line-height:1.25}.card small{color:#4d6258}.card button{margin-top:auto;padding:6px}
+h3{margin:20px 0 0;font-size:22px}#safe{margin-left:auto;font-size:14px;font-weight:400}header{display:flex;gap:16px;align-items:center}.qty button{padding:0 10px;background:#fff}
 </style>
-<header>Twiggy Genie</header>
+<header>Twiggy Genie<span id="safe"></span><button id="out" class="small" hidden>Log out</button></header>
 <form id="join">
  <h1>Tell us once what you can’t eat.</h1><p>Genie keeps it off your plate, every order.</p>
  <input id="email" type="email" placeholder="Email" required><input id="pw" type="password" placeholder="Password" minlength="8" required>
@@ -27,9 +31,9 @@ aside h2{margin:0 0 12px;font-size:20px}.row{display:flex;justify-content:space-
  <button value="signup">Create account</button><button value="login">Log in</button><p id="err" role="alert"></p>
 </form>
 <main id="app" hidden>
- <section><div id="log" aria-live="polite"><div class="genie">What are you hungry for?</div></div>
+ <section><h3 id="hello"></h3><div class="chips" id="chips"></div><div id="dishes"></div><h3>Ask Genie</h3><div id="log" aria-live="polite"><div class="genie">What are you hungry for?</div></div>
   <form id="ask"><input id="text" aria-label="Message Genie" placeholder="Spicy, under ₹300, no peanuts" autocomplete="off"><button type="button" id="mic" aria-label="Speak your order" hidden>🎤 Speak</button><button>Send</button></form></section>
- <aside><h2>Your order</h2><div id="lines">Nothing here yet.</div><div id="total" class="total"></div><button id="yes" hidden>Yes, place this order</button><p id="status"></p></aside>
+ <aside><h2>Your order</h2><div id="lines">Nothing here yet.</div><div id="total" class="total"></div><button id="yes" hidden>Yes, place this order</button><p id="status"></p><h2>Past orders</h2><div id="past">None yet.</div></aside>
 </main>
 <script>
 const $=id=>document.getElementById(id);let token,busy=false,spoken=false;
@@ -38,10 +42,30 @@ const post=(url,body)=>fetch(url,{method:'POST',headers:{'content-type':'applica
 $('join').onsubmit=async e=>{e.preventDefault();
  const r=await post('/api/'+e.submitter.value,{email:$('email').value,password:$('pw').value,profile:{diet:$('diet').value,city:$('city').value,address:$('address').value,budget:+$('budget').value,allergens:$('allergens').value.split(',').map(s=>s.trim()).filter(Boolean)}});
  const d=await r.json();if(!r.ok)return $('err').textContent=d.error||'Please check your details.';
- token=d.token;$('join').hidden=true;$('app').hidden=false};
-function cart(c){$('lines').textContent=c.items.length?'':'Nothing here yet.';
- for(const i of c.items){const row=document.createElement('div');row.className='row';for(const t of[i.qty+' × '+i.name,'₹'+i.amount]){const s=document.createElement('span');s.textContent=t;row.append(s)}$('lines').append(row)}
- $('total').textContent=c.items.length?'Total ₹'+c.total:'';$('yes').hidden=true}
+ token=d.token;enter()};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+const btn=(text,run,cls)=>{const b=el('button',text,cls);b.type='button';b.onclick=run;return b};
+async function api(url,body){const r=await fetch(url,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:body&&JSON.stringify(body)});
+ const d=await r.json();if(!r.ok){$('status').textContent=d.error||'Something went wrong.';throw d}return d}
+function cart(c){$('lines').textContent=c.items.length?'':'Nothing here yet.';$('status').textContent='';
+ for(const i of c.items){const row=el('div','','row'),q=el('span','','qty');const set=n=>api('/api/cart',{dish_id:i.dish_id,qty:n}).then(cart);
+  q.append(btn('−',()=>set(i.qty-1)),' '+i.qty+' ',btn('+',()=>set(i.qty+1)));row.append(el('span',i.name),q,el('span','₹'+i.amount));$('lines').append(row)}
+ $('total').textContent=c.items.length?'Total ₹'+c.total:'';mode(c.items.length?'review':'')}
+function mode(m){const b=$('yes');b.hidden=!m;b.textContent=m=='yes'?'Yes, place this order':'Review bill';
+ b.onclick=m=='yes'?()=>send('yes'):()=>api('/api/checkout',{}).then(bill)}
+function bill(d){cart(d);mode('yes');$('status').textContent='Arrives in about '+d.eta_minutes+' minutes.'+(d.over_budget?' This is over your usual budget.':'')}
+async function browse(query=''){const list=await api('/api/dishes?'+query);$('dishes').textContent=list.length?'':'Nothing safe matches right now.';
+ for(const d of list){const c=el('div','','card');c.append(el('b',d.name),el('small',d.restaurant),el('small','★ '+d.rating+' · '+d.eta_minutes+' min '+(d.spice_level>3?'· 🌶 spicy':'')),el('span','₹'+d.price),
+  btn('Add',()=>api('/api/cart',{dish_id:d.id,qty:1}).then(cart)));$('dishes').append(c)}}
+async function past(){const list=await api('/api/orders');if(!list.length)return;$('past').textContent='';
+ for(const o of list){const row=el('div','','row');row.append(el('span',o.items.map(i=>i.qty+' × '+i.name).join(', ')),btn('Order again',()=>api('/api/orders/'+o.order_id+'/again',{}).then(cart),'small'));$('past').append(row)}}
+async function enter(){let me;try{me=await api('/api/me')}catch{localStorage.removeItem('genie');return}
+ localStorage.setItem('genie',token);$('join').hidden=true;$('app').hidden=false;$('out').hidden=false;
+ const h=new Date().getHours();$('hello').textContent=h<11?'Good morning. Breakfast?':h<16?'Lunch time. What sounds good?':h<19?'Evening snack?':'Dinner, sorted.';
+ $('safe').textContent=me.diet+(me.allergens.length?' · no '+me.allergens.join(', ').replaceAll('_',' '):'')+' · '+me.city;
+ for(const[name,query]of[['Top rated',''],['Spicy','spice=4'],['Under ₹200','price=200'],['Dosa','q=dosa'],['Paneer','q=paneer'],['Rice','q=rice']])$('chips').append(btn(name,()=>browse(query)));
+ browse();past();cart(await api('/api/cart'))}
+$('out').onclick=()=>{localStorage.removeItem('genie');location.reload()};
 const steps={search_restaurants:'Looking through kitchens near you',get_menu:'Reading the menu',add_to_cart:'Updating your order',view_cart:'Checking your order',preview_order:'Preparing your bill',track_order:'Finding your rider',cancel_order:'Cancelling'};
 async function send(text){if(busy||!text.trim())return;busy=true;add('me',text);$('yes').hidden=true;
  try{const r=await post('/api/chat',{text});if(!r.ok)throw 0;const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
@@ -50,8 +74,8 @@ async function send(text){if(busy||!text.trim())return;busy=true;add('me',text);
     if(type=='tool')add('step',(steps[data.name]||data.name)+' ('+data.name+')');
     if(type=='text'){add('genie',data);if(spoken)speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(data),{lang:'en-IN'}))}
     if(type=='cart')cart(data);
-    if(type=='preview'){cart(data);$('status').textContent='Arrives in about '+data.eta_minutes+' minutes.'+(data.over_budget?' This is over your usual budget.':'');$('yes').hidden=false}
-    if(type=='order'){$('status').textContent='Order '+data.order_id+' placed.';follow(data.order_id)}}}}
+    if(type=='preview')bill(data);
+    if(type=='order'){$('status').textContent='Order '+data.order_id+' placed.';past();follow(data.order_id)}}}}
  catch{add('genie','We lost the connection. Please send that again.')}busy=false}
 const stages={PLACED:'Order placed',ACCEPTED:'The kitchen has accepted it',PREPARING:'Your food is being cooked',OUT_FOR_DELIVERY:'Your rider is on the way',DELIVERED:'Delivered. Enjoy your meal!',CANCELLED:'Order cancelled'};
 async function follow(id){const r=await fetch('/api/orders/'+id+'/events',{headers:{authorization:'Bearer '+token}});if(!r.ok)return;
@@ -64,5 +88,5 @@ if(Speech){const ear=new Speech();ear.lang='en-IN';$('mic').hidden=false;
  ear.onresult=e=>{spoken=true;send(e.results[0][0].transcript)};
  ear.onerror=()=>add('step','I couldn’t hear that. Check the microphone permission, or type instead.');
  ear.onend=()=>$('mic').textContent='🎤 Speak'}
-$('ask').onsubmit=e=>{e.preventDefault();spoken=false;send($('text').value);$('text').value=''};$('yes').onclick=()=>send('yes');
+$('ask').onsubmit=e=>{e.preventDefault();spoken=false;send($('text').value);$('text').value=''};token=localStorage.getItem('genie');if(token)enter();
 </script></html>
