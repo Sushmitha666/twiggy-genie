@@ -17,7 +17,7 @@ aside h2{margin:0 0 12px;font-size:20px}.row{display:flex;justify-content:space-
 .total{font-weight:800;font-size:22px;margin:12px 0}#yes{width:100%}
 @media(max-width:720px){#app{grid-template-columns:1fr;padding:14px}aside{position:static;order:-1}}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.chips button,.small{background:#fff;padding:6px 14px;border-radius:99px;font-size:14px}
-#dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 24px}
+#dishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:12px 0 24px;max-height:430px;overflow-y:auto;align-content:start}
 .card{background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}.card b{line-height:1.25}.card small{color:#4d6258}.card button{margin-top:auto;padding:6px}
 h3{margin:20px 0 0;font-size:22px}#safe{margin-left:auto;font-size:14px;font-weight:400}header{display:flex;gap:16px;align-items:center}.qty button{padding:0 10px;background:#fff}
 </style>
@@ -64,7 +64,7 @@ async function enter(){let me;try{me=await api('/api/me')}catch{localStorage.rem
  const h=new Date().getHours();$('hello').textContent=h<11?'Good morning. Breakfast?':h<16?'Lunch time. What sounds good?':h<19?'Evening snack?':'Dinner, sorted.';
  $('safe').textContent=me.diet+(me.allergens.length?' · no '+me.allergens.join(', ').replaceAll('_',' '):'')+' · '+me.city;
  for(const[name,query]of[['Top rated',''],['Spicy','spice=4'],['Under ₹200','price=200'],['Dosa','q=dosa'],['Paneer','q=paneer'],['Rice','q=rice']])$('chips').append(btn(name,()=>browse(query)));
- browse();past();cart(await api('/api/cart'))}
+ browse();cart(await api('/api/cart'));const[last]=await api('/api/orders');past();if(last&&!['DELIVERED','CANCELLED'].includes(last.status))follow(last.order_id)}
 $('out').onclick=()=>{localStorage.removeItem('genie');location.reload()};
 const steps={search_restaurants:'Looking through kitchens near you',get_menu:'Reading the menu',add_to_cart:'Updating your order',view_cart:'Checking your order',preview_order:'Preparing your bill',track_order:'Finding your rider',cancel_order:'Cancelling'};
 async function send(text){if(busy||!text.trim())return;busy=true;add('me',text);$('yes').hidden=true;
