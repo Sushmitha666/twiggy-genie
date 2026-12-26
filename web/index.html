@@ -7,24 +7,22 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #EFF2EE;
+    --bg: #F3F6F4;
     --forest: #0E422F;
-    --forest-dark: #0A3022;
-    --forest-light: #16573F;
+    --forest-dark: #092C1F;
     --gold: #F2AB22;
-    --gold-hover: #E09A12;
-    --gold-soft: #FDF1D3;
-    --mint: #E6F3EB;
-    --mint-text: #0E422F;
+    --gold-hover: #DF9912;
+    --gold-soft: #FDF2D6;
+    --mint: #E4F2EA;
     --card: #FFFFFF;
-    --border: #DDE4DF;
-    --text: #111815;
-    --muted: #52635B;
+    --border: #DCE4DF;
+    --text: #101814;
+    --muted: #576860;
     --danger: #C3341F;
-    --radius: 16px;
-    --radius-sm: 10px;
-    --shadow: 0 8px 24px rgba(14, 66, 47, 0.08);
-    --shadow-sm: 0 2px 8px rgba(14, 66, 47, 0.05);
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 10px 28px rgba(14, 66, 47, 0.08);
+    --shadow-sm: 0 2px 10px rgba(14, 66, 47, 0.05);
   }
 
   * { box-sizing: border-box; }
@@ -35,7 +33,7 @@
     background: var(--bg);
     color: var(--text);
     font: 15px/1.5 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    padding-bottom: 84px;
+    padding-bottom: 96px;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -46,21 +44,17 @@
     cursor: pointer;
     font-weight: 700;
     background: var(--gold);
-    color: #000;
+    color: #0B1912;
     border: 1.5px solid var(--gold);
     border-radius: var(--radius-sm);
-    padding: 10px 18px;
-    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    padding: 11px 18px;
+    transition: transform 0.12s ease, background 0.15s ease;
   }
   button:hover { background: var(--gold-hover); border-color: var(--gold-hover); }
   button:active { transform: scale(0.98); }
-  button.plain {
-    background: #fff;
-    color: var(--text);
-    border: 1.5px solid var(--border);
-  }
-  button.plain:hover { border-color: var(--forest); background: #F9FBF9; }
-  button.small { padding: 6px 14px; font-size: 13px; border-radius: 99px; }
+  button.plain { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
+  button.plain:hover { border-color: var(--forest); background: #F7FAF8; }
+  button.small { padding: 7px 14px; font-size: 13px; border-radius: 999px; }
 
   input, select {
     width: 100%;
@@ -70,16 +64,18 @@
     background: #fff;
     color: var(--text);
     outline: none;
-    transition: border-color 0.15s;
   }
   input:focus, select:focus { border-color: var(--forest); }
 
-  /* ── 1. SPLASH SCREEN ── */
+  .ico { width: 20px; height: 20px; display: block; flex-shrink: 0; }
+  .ico-sm { width: 16px; height: 16px; display: block; flex-shrink: 0; }
+
+  /* ── 1. SPLASH ── */
   #splash {
     position: fixed;
     inset: 0;
     z-index: 99;
-    background: radial-gradient(circle at 50% 45%, #16573F 0%, #0E422F 58%, #0A3022 100%);
+    background: radial-gradient(circle at 50% 42%, #195E44 0%, #0E422F 60%, #08271B 100%);
     color: #fff;
     display: grid;
     place-items: center;
@@ -87,56 +83,27 @@
     cursor: pointer;
     animation: splashZoom 0.75s cubic-bezier(0.7, 0, 0.2, 1) 1.6s forwards;
   }
-  #splash .splash-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-  #splash svg {
-    width: 150px;
-    height: 150px;
-    filter: drop-shadow(0 0 28px rgba(242, 171, 34, 0.55));
-    animation: floatBowl 2.2s ease-in-out infinite;
-  }
-  #splash h1 {
-    font-size: clamp(40px, 6vw, 58px);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: #fff;
-  }
-  #splash p {
-    font-size: 18px;
-    color: #E2C873;
-    font-weight: 500;
-    letter-spacing: 0.01em;
-  }
-  @keyframes floatBowl {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
+  #splash .splash-inner { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #splash svg { width: 140px; height: 140px; filter: drop-shadow(0 0 26px rgba(242, 171, 34, 0.45)); }
+  #splash h1 { font-size: clamp(38px, 6vw, 56px); font-weight: 800; letter-spacing: -0.02em; }
+  #splash p { font-size: 17px; color: #E8CF84; font-weight: 500; }
   @keyframes splashZoom {
     0% { transform: scale(1); opacity: 1; }
-    100% { transform: scale(5.5); opacity: 0; visibility: hidden; pointer-events: none; }
+    100% { transform: scale(5); opacity: 0; visibility: hidden; pointer-events: none; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    #splash { animation: fadeOut 0.4s 1s forwards; }
-    #splash svg { animation: none; }
-  }
-  @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
 
-  /* ── TOP BRAND BAR (Welcome & App) ── */
+  /* ── TOP BAR ── */
   .brand-bar {
     background: var(--forest);
     color: #fff;
-    padding: 12px 24px;
+    padding: 12px 22px;
     position: sticky;
     top: 0;
     z-index: 20;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 16px rgba(9, 44, 31, 0.14);
   }
   .brand-inner {
-    max-width: 1200px;
+    max-width: 1220px;
     margin: 0 auto;
     display: flex;
     align-items: center;
@@ -148,94 +115,111 @@
     align-items: center;
     gap: 10px;
     font-weight: 800;
-    font-size: 20px;
+    font-size: 19px;
     color: #fff;
-    text-decoration: none;
     white-space: nowrap;
   }
-  .logo-wrap svg { width: 32px; height: 32px; flex-shrink: 0; }
   .brand-tag {
     font-size: 12px;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.14);
     padding: 4px 10px;
-    border-radius: 99px;
+    border-radius: 999px;
     color: #E6F3EB;
   }
-  .brand-right {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: 13px;
-  }
+  .brand-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
   #where {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.12);
     color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 6px 12px;
-    border-radius: 99px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 7px 13px;
+    border-radius: 999px;
     font-size: 13px;
     font-weight: 600;
-    white-space: nowrap;
-  }
-  #where:hover { background: rgba(255, 255, 255, 0.18); }
-  .header-search {
-    flex: 1;
-    min-width: 220px;
-    max-width: 460px;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-  .header-search input {
-    border: 0;
-    padding: 9px 14px;
-    border-radius: 99px;
-    font-size: 14px;
-  }
-  .header-search #vq {
-    padding: 9px 12px;
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-  }
-  .veg-toggle {
-    background: #fff;
-    color: var(--text);
-    border: 0;
-    padding: 6px 14px;
-    border-radius: 99px;
-    font-size: 13px;
-    font-weight: 700;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 6px;
     white-space: nowrap;
   }
+
+  .header-search {
+    flex: 1;
+    min-width: 240px;
+    max-width: 470px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px 6px 4px 14px;
+  }
+  .search-leading { color: var(--muted); display: grid; place-items: center; }
+  .header-search input {
+    border: 0;
+    padding: 6px 4px;
+    border-radius: 999px;
+    font-size: 14px;
+    background: transparent;
+  }
+  .header-search input:focus { outline: none; }
+  .icon-circle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .top-icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+  .top-icon-btn:hover { background: rgba(255, 255, 255, 0.22); }
+  .notif-dot {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+  }
+
+  .veg-toggle {
+    background: #fff;
+    color: var(--text);
+    border: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
   .veg-toggle::before {
     content: "";
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: #9AA9A1;
-    transition: background 0.15s;
   }
-  .veg-toggle.on {
-    background: #E6F3EB;
-    color: var(--forest);
-  }
-  .veg-toggle.on::before { background: #1E8E4A; }
+  .veg-toggle.on { background: #E6F3EB; color: var(--forest); }
+  .veg-toggle.on::before { background: #16A34A; }
 
-  /* ── COMMON CONTAINERS ── */
-  .container {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 28px 20px;
-  }
+  /* ── LAYOUT ── */
+  .container { max-width: 1220px; margin: 0 auto; padding: 28px 20px; }
   .panel {
     background: var(--card);
     border: 1px solid var(--border);
@@ -248,80 +232,69 @@
     align-items: center;
     gap: 6px;
     background: var(--mint);
-    color: var(--mint-text);
-    border-radius: 99px;
+    color: var(--forest);
+    border-radius: 999px;
     padding: 5px 12px;
     font-size: 12px;
     font-weight: 700;
   }
-  .pill.gold { background: var(--gold-soft); color: #7A5200; }
   .pill.outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
 
-  /* ── 2. GET STARTED / ONBOARDING ── */
+  /* ── 2. WELCOME ── */
   #welcome .hero-grid {
-    max-width: 1120px;
-    margin: 48px auto;
+    max-width: 1140px;
+    margin: 44px auto;
     padding: 0 20px;
     display: grid;
     grid-template-columns: 1.12fr 1fr;
-    gap: 56px;
+    gap: 52px;
     align-items: center;
   }
   .hero-left { display: grid; gap: 18px; justify-items: start; }
-  .hero-left h1 {
-    font-size: clamp(38px, 5vw, 56px);
-    font-weight: 800;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    color: var(--text);
-  }
+  .hero-left h1 { font-size: clamp(38px, 5vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
   .hero-left p { font-size: 17px; color: var(--muted); max-width: 480px; }
   .hero-actions { display: grid; gap: 12px; width: 100%; max-width: 400px; }
   .hero-actions button { width: 100%; padding: 14px 20px; font-size: 16px; }
   .hero-right {
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: 22px;
     padding: 24px;
     box-shadow: var(--shadow);
     display: grid;
     gap: 14px;
   }
   .feature-card {
-    background: #F9FBF9;
+    background: #F8FBF9;
     border: 1px solid var(--border);
     border-radius: 14px;
     padding: 16px;
     display: grid;
-    gap: 6px;
+    gap: 5px;
   }
-  .feature-card b { font-size: 16px; }
   .feature-card small { color: var(--muted); font-size: 13px; }
-  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 
-  /* ── AUTH / PREFS FORM ── */
+  /* ── AUTH ── */
   #join {
     max-width: 520px;
     margin: 40px auto;
     padding: 28px;
     background: #fff;
     border: 1px solid var(--border);
-    border-radius: 20px;
+    border-radius: 22px;
     box-shadow: var(--shadow);
     display: grid;
     gap: 16px;
   }
   #join h1 { font-size: 30px; font-weight: 800; }
   #account, #prefs, #prefs > label { display: grid; gap: 10px; }
-  fieldset {
-    border: 0; padding: 0; margin: 0;
-    display: flex; flex-wrap: wrap; gap: 8px;
-  }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   legend { font-weight: 700; font-size: 14px; margin-bottom: 8px; width: 100%; }
   fieldset label {
-    background: #F9FBF9;
+    background: #F8FBF9;
     border: 1.5px solid var(--border);
-    border-radius: 99px;
+    border-radius: 999px;
     padding: 6px 14px;
     cursor: pointer;
     font-size: 13px;
@@ -334,20 +307,15 @@
   #back { justify-self: start; }
   #err { color: var(--danger); font-weight: 600; font-size: 14px; }
 
-  /* ── 3. HOME / DISCOVERY ── */
-  .section-head { margin: 26px 0 12px; display: flex; align-items: baseline; justify-content: space-between; }
+  /* ── 3. HOME ── */
+  .section-head { margin: 28px 0 12px; display: flex; align-items: baseline; justify-content: space-between; }
   .section-head h2 { font-size: 22px; font-weight: 800; }
   .section-head small { color: var(--muted); }
-  .cats-rail {
-    display: flex;
-    gap: 14px;
-    overflow-x: auto;
-    padding: 8px 0 14px;
-  }
+  .cats-rail { display: flex; gap: 14px; overflow-x: auto; padding: 8px 0 14px; }
   .cat-btn {
-    flex: 0 0 112px;
-    background: #FDF4DD;
-    border: 1px solid #EFE0B8;
+    flex: 0 0 118px;
+    background: #FDF5DF;
+    border: 1px solid #EDE0BC;
     border-radius: 16px;
     padding: 10px 8px;
     display: grid;
@@ -357,37 +325,13 @@
     font-size: 13px;
     font-weight: 700;
   }
-  .cat-btn:hover { background: #FAEBC4; border-color: var(--gold); }
-  .cat-btn .safe-dot {
-    font-size: 10px;
-    background: #fff;
-    color: var(--forest);
-    padding: 2px 8px;
-    border-radius: 99px;
-    font-weight: 700;
-  }
-  .cat-btn .art { width: 80px; height: 64px; border-radius: 10px; overflow: hidden; background: transparent; }
-  .chips-rail {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 6px 0 10px;
-  }
-  .chips-rail button {
-    background: #fff;
-    border: 1.5px solid var(--border);
-    color: var(--text);
-    padding: 7px 15px;
-    font-size: 13px;
-    font-weight: 600;
-    border-radius: 99px;
-  }
-  .chips-rail button:hover { border-color: var(--forest); color: var(--forest); background: #fff; }
-  .grid-3 {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-  }
+  .cat-btn .safe-dot { font-size: 10px; background: #fff; color: var(--forest); padding: 2px 8px; border-radius: 999px; }
+  .cat-btn .art { width: 88px; height: 64px; border-radius: 10px; overflow: hidden; }
+  .chips-rail { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .chips-rail button { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+  .chips-rail button:hover { border-color: var(--forest); color: var(--forest); }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .dish-card, .shop-card {
     background: #fff;
     border: 1px solid var(--border);
@@ -396,167 +340,58 @@
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-sm);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
-  .dish-card:hover, .shop-card:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-  }
-  .art { width: 100%; height: 155px; background: var(--gold-soft); overflow: hidden; }
+  .art { width: 100%; height: 164px; background: #EAEFEB; overflow: hidden; }
   .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .art svg { width: 100%; height: 100%; display: block; }
   .card-body { padding: 14px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-  .card-body b { font-size: 16px; line-height: 1.3; }
+  .card-body b { font-size: 16px; }
   .card-body small { color: var(--muted); font-size: 13px; }
-  .card-foot {
-    margin-top: auto;
-    padding-top: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-  .shop-card { cursor: pointer; text-align: left; padding: 0; border: 1px solid var(--border); }
+  .card-foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .shop-card { cursor: pointer; text-align: left; padding: 0; }
 
   /* ── 4. ASK GENIE ── */
-  .split-genie {
-    display: grid;
-    grid-template-columns: 1.9fr 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-  .genie-head h1 { font-size: 32px; font-weight: 800; }
-  .genie-head p { color: var(--muted); margin-top: 4px; }
+  .split-genie { display: grid; grid-template-columns: 1.9fr 1fr; gap: 24px; align-items: start; }
   .ask-bar {
     display: flex;
     gap: 8px;
     background: #fff;
     border: 1.5px solid var(--border);
-    border-radius: 99px;
+    border-radius: 999px;
     padding: 6px 6px 6px 18px;
     box-shadow: var(--shadow-sm);
     margin: 16px 0;
   }
   .ask-bar input { border: 0; padding: 8px 4px; background: transparent; }
-  .ask-bar button { border-radius: 99px; padding: 10px 22px; }
-  .ask-bar #mic { padding: 10px 14px; }
+  .ask-bar button[type="submit"] { border-radius: 999px; padding: 10px 22px; }
   #log { display: flex; flex-direction: column; gap: 12px; min-height: 140px; }
-  .me {
-    align-self: flex-end;
-    background: var(--forest);
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 18px 18px 4px 18px;
-    max-width: 80%;
-    font-weight: 500;
-  }
-  .genie {
-    align-self: flex-start;
-    background: #fff;
-    border: 1px solid var(--border);
-    padding: 12px 16px;
-    border-radius: 18px 18px 18px 4px;
-    max-width: 85%;
-    font-size: 15px;
-  }
+  .me { align-self: flex-end; background: var(--forest); color: #fff; padding: 10px 16px; border-radius: 18px 18px 4px 18px; max-width: 80%; }
+  .genie { align-self: flex-start; background: #fff; border: 1px solid var(--border); padding: 12px 16px; border-radius: 18px 18px 18px 4px; max-width: 85%; }
   .step { font-size: 12px; color: var(--muted); padding-left: 4px; }
-  .constraint-group { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .constraint-group { padding: 11px 0; border-bottom: 1px solid var(--border); }
   .constraint-group:last-child { border-bottom: 0; }
-  .constraint-group h4 { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
-  .ai-reason-box {
-    margin-top: 12px;
-    background: #F4F8F5;
-    border: 1px solid #D1E3D7;
-    border-radius: 12px;
-    padding: 12px;
-    font-size: 13px;
-    color: var(--muted);
-  }
+  .ai-reason-box { margin-top: 12px; background: #F4F8F5; border: 1px solid #D1E3D7; border-radius: 12px; padding: 12px; font-size: 13px; color: var(--muted); }
 
-  /* ── 5. CART & CHECKOUT ── */
-  .split-cart {
-    display: grid;
-    grid-template-columns: 1.75fr 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-  .cart-banner {
-    background: var(--mint);
-    border: 1px solid #B7DEC5;
-    color: var(--forest);
-    border-radius: 12px;
-    padding: 12px 16px;
-    font-weight: 700;
-    font-size: 14px;
-    margin: 14px 0 18px;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    padding: 14px 0;
-    border-bottom: 1px solid var(--border);
-  }
+  /* ── 5. CART ── */
+  .split-cart { display: grid; grid-template-columns: 1.75fr 1fr; gap: 24px; align-items: start; }
+  .cart-banner { background: var(--mint); border: 1px solid #B7DEC5; color: var(--forest); border-radius: 12px; padding: 12px 16px; font-weight: 700; font-size: 14px; margin: 14px 0 18px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
   .row:last-child { border-bottom: 0; }
-  .qty {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    border: 1px solid var(--border);
-    border-radius: 99px;
-    padding: 4px 8px;
-    background: #F9FBF9;
-  }
-  .qty button {
-    padding: 2px 10px;
-    background: #fff;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    font-size: 15px;
-  }
-  .total-line {
-    font-size: 22px;
-    font-weight: 800;
-    display: flex;
-    justify-content: space-between;
-    margin: 16px 0;
-  }
+  .qty { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; background: #F8FBF9; }
+  .qty button { padding: 2px 10px; background: #fff; border: 1px solid var(--border); border-radius: 50%; }
+  .total-line { font-size: 22px; font-weight: 800; display: flex; justify-content: space-between; margin: 16px 0; }
   #yes { width: 100%; padding: 14px; font-size: 16px; }
 
-  /* ── 6. ACCOUNT & REORDER HUB ── */
-  .account-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
+  /* ── 6. ACCOUNT ── */
+  .account-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
   .account-head h1 { font-size: 32px; font-weight: 800; }
-  .split-account {
-    display: grid;
-    grid-template-columns: 1.8fr 1fr;
-    gap: 24px;
-    align-items: start;
-  }
-  .past-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    margin-bottom: 12px;
-    background: #fff;
-  }
-  .past-row .art { width: 88px; height: 74px; border-radius: 10px; flex-shrink: 0; }
+  .split-account { display: grid; grid-template-columns: 1.8fr 1fr; gap: 24px; align-items: start; }
+  .past-row { display: flex; align-items: center; gap: 16px; padding: 14px; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 12px; background: #fff; }
+  .past-row .art { width: 92px; height: 74px; border-radius: 10px; flex-shrink: 0; }
   .past-row .past-info { flex: 1; display: grid; gap: 4px; }
-  .past-row .past-info small { color: var(--muted); font-size: 13px; }
   .addr-actions { display: flex; gap: 10px; margin-top: 12px; }
   .addr-actions button { flex: 1; }
 
-  /* ── FULL-SCREEN GREEN ORDER PLACED MODAL (Zomato / Swiggy style) ── */
+  /* ── FULL-SCREEN GREEN ORDER PLACED ── */
   #done {
     position: fixed;
     inset: 0;
@@ -568,36 +403,19 @@
     padding: 24px;
     text-align: center;
   }
-  #done > div {
-    background: transparent;
-    border-radius: 0;
-    padding: 24px;
-    width: min(460px, 100%);
-    display: grid;
-    gap: 14px;
-    box-shadow: none;
-  }
+  #done > div { background: transparent; padding: 24px; width: min(460px, 100%); display: grid; gap: 14px; }
   #done #when { color: rgba(255, 255, 255, 0.92); }
   #done #what .row { border-bottom-color: rgba(255, 255, 255, 0.25); color: #fff; }
   #done #stage { color: #DCFCE7; font-weight: 700; }
   #done #close { background: #fff; color: #14532D; border-color: #fff; }
   .tick {
-    width: 96px;
-    height: 96px;
-    margin: auto;
-    border-radius: 50%;
-    background: #fff;
-    color: #15803D;
-    font-size: 50px;
-    font-weight: 800;
-    line-height: 96px;
+    width: 96px; height: 96px; margin: auto; border-radius: 50%;
+    background: #fff; color: #15803D; font-size: 50px; font-weight: 800; line-height: 96px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-    animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
   }
-  @keyframes pop { from { transform: scale(0); } }
   #bar { width: 100%; height: 10px; accent-color: #fff; }
 
-  /* ── BOTTOM NAV ── */
+  /* ── BOTTOM NAV (SPACED CLEANLY) ── */
   nav {
     position: fixed;
     bottom: 0;
@@ -605,48 +423,77 @@
     right: 0;
     background: #fff;
     border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    padding: 8px 16px;
+    padding: 10px 24px;
     z-index: 30;
-    box-shadow: 0 -4px 16px rgba(14, 66, 47, 0.05);
+    box-shadow: 0 -4px 18px rgba(14, 66, 47, 0.06);
+  }
+  .nav-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 28px;
   }
   nav button {
     flex: 1;
-    max-width: 180px;
     background: transparent;
     border: 0;
     color: var(--muted);
     font-size: 12px;
     font-weight: 700;
-    padding: 8px 14px;
+    padding: 8px 16px;
     border-radius: 14px;
     display: grid;
     justify-items: center;
-    gap: 2px;
+    gap: 4px;
   }
-  nav button:hover { background: #F4F7F4; color: var(--forest); }
-  nav button.on {
-    background: var(--gold-soft);
-    color: var(--forest);
-  }
-  nav span { font-size: 20px; line-height: 1; }
+  nav button:hover { background: #F3F7F4; color: var(--forest); }
+  nav button.on { background: var(--gold-soft); color: var(--forest); }
 
   @media (max-width: 900px) {
     #welcome .hero-grid, .split-genie, .split-cart, .split-account { grid-template-columns: 1fr; }
     .grid-3 { grid-template-columns: repeat(2, 1fr); }
-    .brand-right { margin-left: 0; width: 100%; justify-content: space-between; }
+    .brand-right { margin-left: 0; width: 100%; justify-content: flex-end; }
   }
   @media (max-width: 580px) {
     .grid-3 { grid-template-columns: 1fr; }
-    .past-row { flex-direction: column; align-items: flex-start; }
+    .nav-inner { gap: 12px; padding: 0; }
+    nav { padding: 8px 12px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ── 1. SPLASH SCREEN ── -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+  </symbol>
+  <symbol id="i-genie" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3l1.8 4.8L18.6 9.6l-4.8 1.8L12 16.2l-1.8-4.8L5.4 9.6l4.8-1.8z"/>
+    <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9z"/>
+  </symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>
+    <path d="M2.5 3h2.8l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.5L21 7H6.2"/>
+  </symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+  </symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/>
+  </symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+  </symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>
+  </symbol>
+</svg>
+
+<!-- ── 1. SPLASH ── -->
 <div id="splash" onclick="this.remove()">
   <div class="splash-inner">
     <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -661,31 +508,27 @@
   </div>
 </div>
 
-<!-- ── 2. GET STARTED / ONBOARDING ── -->
+<!-- ── 2. WELCOME ── -->
 <section id="welcome">
   <div class="brand-bar">
     <div class="brand-inner">
       <div class="logo-wrap">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <g fill="none" stroke="#F2AB22" stroke-width="7" stroke-linecap="round">
-            <path d="M38 20a37 37 0 1 0 24 0"/>
-            <path d="M45 30q-8-9 0-17m12 17q-7-9 0-15"/>
-            <path d="M31 54q6-8 12 0m14 0q6-8 12 0M36 68q14 13 28 0"/>
-          </g>
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
+          <circle cx="16" cy="16" r="16" fill="#F2AB22"/>
+          <path d="M7 16h18c-1 6-5 9-9 9s-8-3-9-9z" fill="#0E422F"/>
         </svg>
         <span>Twiggy Genie</span>
         <span class="brand-tag">AI Food Concierge</span>
       </div>
       <div class="brand-right">
         <span class="brand-tag">Hackathon Edition · Verified Safe Dining</span>
-        <span style="opacity:.85">Need help? · Guest Login</span>
       </div>
     </div>
   </div>
 
   <div class="hero-grid">
     <div class="hero-left">
-      <span class="pill">✨ MEAL DISCOVERY REINVENTED</span>
+      <span class="pill">MEAL DISCOVERY REINVENTED</span>
       <h1>Hungry?<br>Food that fits you.</h1>
       <p>Say what you feel like eating. Genie finds it, keeps your allergies off the plate, and orders only when you say yes.</p>
       <div class="hero-actions">
@@ -696,11 +539,11 @@
     </div>
 
     <div class="hero-right">
-      <div><span class="pill">🛡 Live Allergy Guard: Active ●</span></div>
+      <div><span class="pill">Live Allergy Guard · Active</span></div>
       <div class="feature-card">
         <b>Just ask</b>
         <small>Type or speak, in English or Hinglish.</small>
-        <div class="pill-row"><span class="pill outline">💬 “Spicy paneer without peanuts”</span></div>
+        <div class="pill-row"><span class="pill outline">“Spicy paneer without peanuts”</span></div>
       </div>
       <div class="feature-card">
         <b>Safe by rule</b>
@@ -720,7 +563,7 @@
   </div>
 </section>
 
-<!-- ── SIGNUP / LOGIN FORM ── -->
+<!-- ── AUTH ── -->
 <form id="join" hidden>
   <button type="button" id="back" class="plain small">← Back</button>
   <h1 id="title"></h1>
@@ -739,12 +582,8 @@
     </label>
     <label>My city
       <select id="city">
-        <option>Bengaluru</option>
-        <option>Mumbai</option>
-        <option>Delhi</option>
-        <option>Hyderabad</option>
-        <option>Chennai</option>
-        <option>Pune</option>
+        <option>Bengaluru</option><option>Mumbai</option><option>Delhi</option>
+        <option>Hyderabad</option><option>Chennai</option><option>Pune</option>
       </select>
     </label>
     <fieldset>
@@ -764,7 +603,7 @@
   <p id="err" role="alert"></p>
 </form>
 
-<!-- ── ORDER PLACED DIALOG ── -->
+<!-- ── ORDER PLACED ── -->
 <div id="done" role="dialog" aria-labelledby="yay" hidden>
   <div>
     <div class="tick">✓</div>
@@ -777,32 +616,39 @@
   </div>
 </div>
 
-<!-- ── MAIN APP HEADER ── -->
+<!-- ── MAIN HEADER ── -->
 <header id="head" class="brand-bar" hidden>
   <div class="brand-inner">
     <div class="logo-wrap" style="cursor:pointer" onclick="tab('home')">
-      <svg viewBox="0 0 32 32" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
         <circle cx="16" cy="16" r="16" fill="#F2AB22"/>
         <path d="M7 16h18c-1 6-5 9-9 9s-8-3-9-9z" fill="#0E422F"/>
-        <path d="M12 12q-3-3 0-6m7 6q-3-3 0-6" stroke="#0E422F" stroke-width="2" fill="none"/>
       </svg>
       <span>Twiggy</span>
     </div>
-    <button type="button" id="where"></button>
+    <button type="button" id="where"><svg class="ico-sm"><use href="#i-pin"/></svg><span>Location</span></button>
     <form class="header-search" id="find">
-      <input id="q" placeholder="Search dosa, paneer, rice, or ask Genie anything..." aria-label="Search dishes">
-      <button type="button" id="vq" aria-label="Voice search">🎤</button>
+      <span class="search-leading"><svg class="ico-sm"><use href="#i-search"/></svg></span>
+      <input id="q" placeholder="Search dosa, paneer, rice, or ask Genie..." aria-label="Search dishes">
+      <button type="button" id="vq" class="icon-circle" aria-label="Voice search"><svg class="ico-sm"><use href="#i-mic"/></svg></button>
     </form>
     <div class="brand-right">
       <button type="button" id="veg" class="veg-toggle">Veg only</button>
+      <button type="button" class="top-icon-btn" onclick="tab('me')" aria-label="Notifications">
+        <svg class="ico"><use href="#i-bell"/></svg><span class="notif-dot"></span>
+      </button>
+      <button type="button" class="top-icon-btn" onclick="tab('cartp')" aria-label="Cart">
+        <svg class="ico"><use href="#i-cart"/></svg>
+      </button>
+      <button type="button" class="top-icon-btn" onclick="tab('me')" aria-label="Account">
+        <svg class="ico"><use href="#i-user"/></svg>
+      </button>
     </div>
   </div>
 </header>
 
 <!-- ── APP PAGES ── -->
 <div id="app" class="container" hidden>
-
-  <!-- 3. HOME / DISCOVERY -->
   <div id="home" class="page">
     <div class="section-head" style="margin-top:0">
       <div>
@@ -812,50 +658,42 @@
     </div>
     <div class="cats-rail" id="cats"></div>
     <div class="chips-rail" id="chips"></div>
-
     <div class="section-head"><h2 id="rtitle">Recommended for you</h2></div>
     <div class="grid-3" id="picks"></div>
-
     <div class="section-head"><h2 id="title2">Restaurants near you</h2></div>
     <div class="grid-3" id="shops"></div>
   </div>
 
-  <!-- RESTAURANT MENU VIEW -->
   <div id="shop" class="page" hidden>
     <button type="button" class="plain small" id="up">← All restaurants</button>
     <div class="section-head"><h2 id="sname"></h2></div>
     <div class="grid-3" id="dishes"></div>
   </div>
 
-  <!-- 4. ASK GENIE -->
   <div id="genie" class="page" hidden>
     <div class="split-genie">
       <div>
-        <div class="genie-head">
-          <h1>Ask Genie ✨</h1>
-          <p>What are you hungry for?</p>
-        </div>
+        <h1>Ask Genie</h1>
+        <p style="color:var(--muted)">What are you hungry for?</p>
         <div class="chips-rail" id="quick" style="margin-top:14px"></div>
         <form id="ask" class="ask-bar">
           <input id="text" aria-label="Message Genie" placeholder="Spicy, under ₹300, no peanuts" autocomplete="off">
-          <button type="button" id="mic" aria-label="Speak" hidden>🎤</button>
+          <button type="button" id="mic" class="plain icon-circle" aria-label="Speak" hidden><svg class="ico-sm"><use href="#i-mic"/></svg></button>
           <button type="submit">Send</button>
         </form>
         <div id="log" aria-live="polite"></div>
       </div>
-
       <aside class="panel">
-        <h3 style="margin-bottom:8px">🛡 Active Constraints</h3>
+        <h3 style="margin-bottom:8px">Active Constraints</h3>
         <div id="rules"></div>
         <div class="ai-reason-box">
-          <b style="color:var(--forest)">✓ AI Reasoning</b><br>
+          <b style="color:var(--forest)">AI Reasoning</b><br>
           Genie filters local kitchens against your diet, allergens, and budget before suggesting any plate.
         </div>
       </aside>
     </div>
   </div>
 
-  <!-- 5. CART & CHECKOUT -->
   <div id="cartp" class="page" hidden>
     <h1 style="margin-bottom:18px;font-size:30px">Cart &amp; Checkout</h1>
     <div class="split-cart">
@@ -865,7 +703,6 @@
         <div id="lines">Nothing here yet.</div>
         <div id="to" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);color:var(--muted);font-size:14px"></div>
       </div>
-
       <div class="panel">
         <h2 style="margin-bottom:12px">Bill Summary</h2>
         <div class="row"><span>Delivery fee (demo)</span><span>₹0</span></div>
@@ -878,29 +715,26 @@
     </div>
   </div>
 
-  <!-- 6. ACCOUNT & REORDER HUB -->
   <div id="me" class="page" hidden>
     <div class="account-head">
       <div>
         <h1>Your Account</h1>
-        <div id="safe" class="pill-row" style="margin-top:10px"></div>
+        <div id="safe" class="pill-row"></div>
       </div>
       <button type="button" id="out" class="plain">Log out</button>
     </div>
-
     <div class="split-account">
       <div class="panel">
-        <h2 style="margin-bottom:14px">🕘 Past Orders</h2>
+        <h2 style="margin-bottom:14px">Past Orders</h2>
         <div id="past">None yet.</div>
       </div>
-
       <div style="display:grid;gap:18px">
         <div class="panel">
           <h2 style="margin-bottom:12px">Saved Address &amp; Location</h2>
           <input id="addr" aria-label="Saved address" placeholder="House, street, area">
           <div class="addr-actions">
             <button type="button" id="save">Save</button>
-            <button type="button" id="gps" class="plain">📍 Use my location</button>
+            <button type="button" id="gps" class="plain">Use my location</button>
           </div>
         </div>
         <div class="panel">
@@ -910,15 +744,16 @@
       </div>
     </div>
   </div>
-
 </div>
 
 <!-- ── BOTTOM NAV ── -->
 <nav hidden>
-  <button type="button" data-tab="home"><span>🏠</span>Home</button>
-  <button type="button" data-tab="genie"><span>✨</span>Genie</button>
-  <button type="button" data-tab="cartp"><span>🛒</span>Cart</button>
-  <button type="button" data-tab="me"><span>👤</span>Account</button>
+  <div class="nav-inner">
+    <button type="button" data-tab="home"><svg class="ico"><use href="#i-home"/></svg><span>Home</span></button>
+    <button type="button" data-tab="genie"><svg class="ico"><use href="#i-genie"/></svg><span>Genie</span></button>
+    <button type="button" data-tab="cartp"><svg class="ico"><use href="#i-cart"/></svg><span>Cart</span></button>
+    <button type="button" data-tab="me"><svg class="ico"><use href="#i-user"/></svg><span>Account</span></button>
+  </div>
 </nav>
 
 <script>
@@ -963,7 +798,7 @@ function alertBar(t){
   add('step',t||'Something went wrong.');
   $('status').textContent=t||'';
   const d=el('div',t,'panel');
-  d.style.cssText='position:fixed;left:16px;right:16px;max-width:480px;margin:auto;bottom:86px;z-index:40;border:2px solid #0E422F;padding:12px 16px;font-weight:700';
+  d.style.cssText='position:fixed;left:16px;right:16px;max-width:480px;margin:auto;bottom:92px;z-index:40;border:2px solid #0E422F;padding:12px 16px;font-weight:700';
   document.body.append(d);setTimeout(()=>d.remove(),3200);
 }
 
@@ -977,7 +812,7 @@ function tab(t){
 
 function cart(c){
   const n=c.items.reduce((a,i)=>a+i.qty,0);
-  document.querySelector('[data-tab=cartp]').lastChild.textContent=n?'Cart ('+n+')':'Cart';
+  document.querySelector('[data-tab=cartp] span:last-child').textContent=n?'Cart ('+n+')':'Cart';
   $('lines').textContent=n?'':'Nothing here yet.';
   $('status').textContent='';
   for(const i of c.items){
@@ -1000,24 +835,16 @@ function bill(d){
   $('status').textContent='Arrives in about '+d.eta_minutes+' minutes.'+(d.over_budget?' Over your usual budget.':'');
 }
 
-// Placeholder SVG food art + PHOTO fallback
-const bowl=food=>food+'<path d="M22 44h76c-3 20-19 30-38 30S25 64 22 44z" fill="#0E422F"/>';
-const dots=color=>[34,47,60,73,86].map((x,i)=>'<circle cx="'+x+'" cy="'+(i%2?36:42)+'" r="9" fill="'+color+'"/>').join('');
-const ART=[
-  [/dosa|roll|wrap|frankie/i,'<ellipse cx="60" cy="62" rx="50" ry="12" fill="#fff"/><path d="M14 62L96 18q14 4 8 18L30 68z" fill="#d9912b"/><path d="M30 56L92 24" stroke="#f6c566" stroke-width="5"/>'],
-  [/idli|vada|momo|puri|dhokla/i,'<ellipse cx="60" cy="58" rx="52" ry="18" fill="#0E422F"/><ellipse cx="40" cy="52" rx="19" ry="12" fill="#fffaf0"/><ellipse cx="79" cy="52" rx="19" ry="12" fill="#fffaf0"/><ellipse cx="60" cy="39" rx="19" ry="12" fill="#fff"/>'],
-  [/rice|biryani|khichdi|pulao|noodle/i,bowl('<path d="M28 45q32-44 64 0z" fill="#f6d77a"/>')],
-  [/jamun|rasmalai|halwa|kheer|custard|kulfi|cake|ice|lassi|shake|juice|coffee|tea/i,bowl(dots('#8a3b1f'))],
-  [/burger|pizza|sandwich|pav|bhature|naan|roti|paratha|dabeli/i,'<path d="M26 40q34-36 68 0z" fill="#d9912b"/><rect x="24" y="42" width="72" height="9" rx="4" fill="#3f8f4f"/><rect x="24" y="52" width="72" height="8" rx="3" fill="#c3341f"/><rect x="28" y="62" width="64" height="12" rx="6" fill="#d9912b"/>'],
-  [/./,bowl(dots('#c3341f'))]
-];
-function drawn(name){const d=el('div','','art');d.innerHTML='<svg viewBox="0 0 120 80" aria-hidden="true">'+ART.find(a=>a[0].test(name))[1]+'</svg>';return d}
-function art(name){
-  const map=window.PHOTO;
-  const src=map&&(map[name]||map[String(name||'').toLowerCase()]);
-  if(!src)return drawn(name);
+function art(item){
   const d=el('div','','art');
-  d.innerHTML='<img src="'+src+'" alt="'+String(name||'').replace(/"/g,'&quot;')+'">';
+  const map=window.PHOTO;
+  const name=typeof item==='string'?item:item?.name||'';
+  const src=(typeof item==='object'&&item?.image_url)||(map&&(map[name]||map[name.toLowerCase()]));
+  if(src){
+    d.innerHTML='<img src="'+src+'" alt="'+name.replace(/"/g,'&quot;')+'">';
+  }else{
+    d.innerHTML='<div style="height:100%;display:grid;place-items:center;color:#576860;font-size:12px;font-weight:700;padding:8px;text-align:center">Add photo URL for '+(name||'dish')+'</div>';
+  }
   return d;
 }
 
@@ -1031,7 +858,7 @@ function card(d){
     el('span','✓ '+(d.veg_type==='veg'?'Veg · ':'')+'Diet Verified','pill')
   );
   foot.append(el('b','₹'+d.price),btn('+ Add',async()=>{cart(await api('/api/cart',{dish_id:d.id,qty:1}));alertBar(d.name+' added to cart.')},'small'));
-  body.append(foot);c.append(art(d.name),body);return c;
+  body.append(foot);c.append(art(d),body);return c;
 }
 const vegOnly=()=>$('veg').classList.contains('on');
 async function picks(query=''){
@@ -1047,7 +874,7 @@ function showShops(keep=()=>true){
   for(const r of list.slice(0,20)){
     const b=btn('',()=>open_(r),'shop-card'),body=el('div','','card-body');
     body.append(el('b',r.name+' · ★ '+r.rating),el('small',r.cuisine+' · from ₹'+r.from),el('small',r.minutes+' min · '+r.km+' km · Try '+r.top));
-    b.append(art(r.top),body);$('shops').append(b);
+    b.append(art({name:r.top,image_url:r.image_url}),body);$('shops').append(b);
   }
 }
 async function open_(r){
@@ -1064,13 +891,13 @@ async function past(){
       el('small','₹'+o.total),
       el('span','✓ Verified Diet-Safe','pill')
     );
-    row.append(art(o.items[0].name),info,btn('Order again',()=>api('/api/orders/'+o.order_id+'/again',{}).then(c=>{cart(c);tab('cartp')}),'small'));
+    row.append(art(o.items[0]),info,btn('Order again',()=>api('/api/orders/'+o.order_id+'/again',{}).then(c=>{cart(c);tab('cartp')}),'small'));
     $('past').append(row);
   }
 }
 const words=()=>[me.diet==='veg'?'Vegetarian':me.diet,...me.allergens.map(a=>'No '+a.replace('_',' '))];
 function profile(){
-  $('where').textContent='📍 '+(me.address||me.city)+' ▾';
+  $('where').lastChild.textContent=me.address||me.city;
   $('addr').value=me.address||'';
   $('to').textContent='Deliver to: '+(me.address||me.city);
   $('checked').textContent='✓ Allergen Verification Passed: '+words().join(' · ');
@@ -1133,7 +960,7 @@ async function send(text){
 }
 function recommend(d){
   const c=el('div','','panel');
-  c.append(el('span','✨ Genie Recommendation · Passed Allergy Checks','pill'));
+  c.append(el('span','Genie Recommendation · Passed Allergy Checks','pill'));
   for(const i of d.items){const r=el('div','','row');r.append(el('b',i.qty+' × '+i.name),el('b','₹'+i.amount));c.append(r)}
   c.append(btn('View Cart & Approve →',()=>tab('cartp')));
   $('log').append(c);
