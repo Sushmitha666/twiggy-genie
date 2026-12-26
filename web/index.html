@@ -906,12 +906,9 @@ function showShops(keep=()=>true){
     b.append(art({name:r.top,image_url:r.image_url}),body);$('shops').append(b);
   }
 }
-function nearest(key,max,unit){
-  const sorted=[...shops].sort((a,b)=>parseFloat(a[key])-parseFloat(b[key]));
-  const within=sorted.filter(r=>parseFloat(r[key])<=max);
-  const keep=new Set(within.length?within:sorted.slice(0,6));
-  shops=sorted;showShops(r=>keep.has(r));
-  $('title2').textContent=within.length?'Restaurants within '+max+' '+unit:'None within '+max+' '+unit+'. Closest options:';
+function nearest(key,title){
+  shops=[...shops].sort((a,b)=>parseFloat(a[key])-parseFloat(b[key]));
+  showShops();$('title2').textContent=title;
   $('title2').scrollIntoView?.({behavior:'smooth'});
 }
 async function open_(r){
@@ -961,7 +958,7 @@ async function enter(){
     b.append(el('span','✓ Safe','safe-dot'),art(n),el('span',n));
     $('cats').append(b);
   }
-  for(const[n,run]of[['All',()=>reload()],['Under ₹200',()=>picks('price=200')],['Spicy',()=>picks('spice=4')],['Rating 4+',()=>showShops(r=>r.rating>=4)],['Under 30 min',()=>nearest('minutes',30,'min')],['Nearby',()=>nearest('km',3,'km')]])
+  for(const[n,run]of[['All',()=>reload()],['Under ₹200',()=>picks('price=200')],['Spicy',()=>picks('spice=4')],['Rating 4+',()=>showShops(r=>r.rating>=4)],['Fastest',()=>nearest('minutes','Fastest delivery')],['Nearest',()=>nearest('km','Nearest to you')]])
     $('chips').append(btn(n,run,'small'));
   profile();tab('home');await reload();cart(await get('/api/cart'));
   const[last]=await get('/api/orders');
