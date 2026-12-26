@@ -1,3 +1,4 @@
+import asyncio
 import secrets
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
@@ -115,5 +116,20 @@ async def chat(body: dict, request: Request):
             agent.SESSIONS.pop(token, None)
             yield json.dumps({"type": "text", "data": "Genie couldn't finish that. Please try again in a minute."}) + "\n"
     return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+@app.get("/api/orders/{order_id}/events")
+async def order_events(order_id: str, request: Request):
+    """Server-Sent Events: pushes each new status until the order is delivered or cancelled."""
+    uid, _ = core.user_for(request.headers.get("authorization", "")[7:])
+    core.track(uid, order_id)   # refuses someone else's order before the stream starts
+    async def stream():
+        last = None
+        while last not in ("DELIVERED", "CANCELLED"):
+            status = core.track(uid, order_id)["status"]
+            if status != last:
+                last = status
+                yield f"data: {status}\n\n"
+            await asyncio.sleep(3)
+    return StreamingResponse(stream(), media_type="text/event-stream")
 
 app.mount("/", mcp.streamable_http_app())
