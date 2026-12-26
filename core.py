@@ -102,6 +102,11 @@ def public(d, r, p):
 
 def search(uid_profile, query="", cuisine="", veg_only=False, max_price=None, min_rating=0, max_eta=None, min_spice=1):
     p = uid_profile; out = []
+    # Diet words are not dish names. The profile already filters for them, so searching for "jain food" must not come up empty.
+    filler = {"jain", "gluten", "free", "gluten-free", "food", "dish", "dishes"}
+    if p["diet"] in ("veg", "jain"): filler |= {"veg", "vegetarian"}
+    query = " ".join(w for w in query.lower().split() if w not in filler)
+    if cuisine.lower() in filler: cuisine = ""
     for d in DISHES.values():
         r = RESTAURANTS[d["restaurant_id"]]
         if (r["city"] != p["city"] or not is_open(r) or why_unsafe(d, p) or r["rating"] < min_rating

@@ -22,3 +22,7 @@ def test_big_orders_need_the_amount_approved():
     u, p = user(); core.add(u, p, core.search(p)[0]["id"], 50); v = core.preview(u, p)
     with pytest.raises(core.Refused): core.place(u, p, v["confirmation_id"])
     assert core.place(u, p, v["confirmation_id"], v["total"])["status"] == "PLACED"
+
+def test_diet_words_do_not_empty_the_search():
+    _, p = user(diet="jain", allergens=["gluten"], city="Delhi")
+    assert core.search(p, query="jain food") and core.search(p, cuisine="Jain")
