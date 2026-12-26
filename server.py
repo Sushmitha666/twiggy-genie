@@ -132,4 +132,46 @@ async def order_events(order_id: str, request: Request):
             await asyncio.sleep(3)
     return StreamingResponse(stream(), media_type="text/event-stream")
 
+def who(request: Request):
+    token = request.headers.get("authorization", "")[7:]
+    return (token, *core.user_for(token))
+
+def touched(token):   # a changed cart needs a fresh bill before any yes counts
+    agent.SESSIONS.setdefault(token, {"chat": [], "pending": None})["pending"] = None
+
+@app.get("/api/me")
+def profile(request: Request): return who(request)[2]
+
+@app.get("/api/dishes")
+def dishes(request: Request, q: str = "", spice: int = 1, price: int | None = None):
+    return core.search(who(request)[2], query=q, min_spice=spice, max_price=price)
+
+@app.get("/api/cart")
+def show_cart(request: Request):
+    _, uid, p = who(request); return core.cart(uid, p)
+
+@app.post("/api/cart")
+def set_cart(body: dict, request: Request):
+    token, uid, p = who(request); touched(token)
+    return core.add(uid, p, body["dish_id"], int(body["qty"]))
+
+@app.post("/api/checkout")
+def checkout(request: Request):
+    token, uid, p = who(request); touched(token)
+    agent.SESSIONS[token]["pending"] = bill = core.preview(uid, p)
+    return bill
+
+@app.get("/api/orders")
+def history(request: Request):
+    uid = who(request)[1]
+    return [core.track(uid, oid) for (oid,) in core.q("select id from orders where user_id=? order by created desc limit 5", uid)]
+
+@app.post("/api/orders/{order_id}/again")
+def again(order_id: str, request: Request):
+    token, uid, p = who(request); old = core.track(uid, order_id)["items"]
+    for line in old: core.check(p, line["dish_id"])   # safety and opening are checked again before anything changes
+    touched(token); core.q("delete from carts where user_id=?", uid)
+    for line in old: core.add(uid, p, line["dish_id"], line["qty"])
+    return core.cart(uid, p)
+
 app.mount("/", mcp.streamable_http_app())

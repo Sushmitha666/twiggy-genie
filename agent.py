@@ -4,7 +4,13 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
 LLM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-YES = re.compile(r"\s*(yes|yes please|confirm|place it|place the order|haan|ha|haan ji)[.!]*\s*", re.I)
+def is_yes(text):
+    """A yes only if every word is part of agreeing, so 'yes but make it two' or 'no' never orders."""
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    agreeing = {"yes", "yeah", "yep", "confirm", "place", "haan", "ha", "aama"}
+    filler = {"please", "pls", "ok", "okay", "sure", "it", "this", "that", "the", "my", "order", "go", "ahead", "ji", "now", "do", "kar", "pannunga"}
+    return bool(words & agreeing) and words <= agreeing | filler and not re.search(r"[^\x00-\x7f]", text)
+
 SESSIONS = {}  # token -> {"chat": [...], "pending": preview}
 
 USAGE = []  # token counts, read by eval.py
@@ -44,7 +50,7 @@ async def turn(token, profile, text, url):
         async with ClientSession(read, write) as mcp:
             await mcp.initialize()
             pending, s["pending"] = s["pending"], None
-            if pending and YES.fullmatch(text):
+            if pending and is_yes(text):
                 big = pending["total"] > 2000
                 if big and not pending.get("asked"):
                     s["pending"] = pending | {"asked": True}

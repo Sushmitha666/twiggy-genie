@@ -26,3 +26,8 @@ def test_big_orders_need_the_amount_approved():
 def test_diet_words_do_not_empty_the_search():
     _, p = user(diet="jain", allergens=["gluten"], city="Delhi")
     assert core.search(p, query="jain food") and core.search(p, cuisine="Jain")
+
+def test_only_a_clear_yes_orders():
+    import agent
+    assert all(map(agent.is_yes, ["yes", "Yes please this order", "haan ji", "confirm it"]))
+    assert not any(map(agent.is_yes, ["no", "yes but make it two", "order something spicy", "ok", "don't place it"]))
