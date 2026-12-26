@@ -906,6 +906,14 @@ function showShops(keep=()=>true){
     b.append(art({name:r.top,image_url:r.image_url}),body);$('shops').append(b);
   }
 }
+function nearest(key,max,unit){
+  const sorted=[...shops].sort((a,b)=>parseFloat(a[key])-parseFloat(b[key]));
+  const within=sorted.filter(r=>parseFloat(r[key])<=max);
+  const keep=new Set(within.length?within:sorted.slice(0,6));
+  shops=sorted;showShops(r=>keep.has(r));
+  $('title2').textContent=within.length?'Restaurants within '+max+' '+unit:'None within '+max+' '+unit+'. Closest options:';
+  $('title2').scrollIntoView?.({behavior:'smooth'});
+}
 async function open_(r){
   tab('shop');$('sname').textContent=r.name+' · ★ '+r.rating;$('dishes').textContent='';
   for(const d of await get('/api/menu/'+r.id))if(!vegOnly()||d.veg_type==='veg')$('dishes').append(card(d));
@@ -939,7 +947,7 @@ function profile(){
   for(const t of['High-protein veg under ₹300','No peanut evening tiffin','Quick snack under ₹200'])
     $('quick').append(btn(t,()=>{tab('genie');send(t)},'small plain'));
 }
-async function reload(){shops=await get('/api/restaurants');showShops();picks()}
+async function reload(){$('title2').textContent='Restaurants near you';shops=await get('/api/restaurants');showShops();picks()}
 async function enter(){
   try{me=await get('/api/me')}catch{localStorage.removeItem('genie');return}
   localStorage.setItem('genie',token);
@@ -953,7 +961,7 @@ async function enter(){
     b.append(el('span','✓ Safe','safe-dot'),art(n),el('span',n));
     $('cats').append(b);
   }
-  for(const[n,run]of[['All',()=>reload()],['Under ₹200',()=>picks('price=200')],['Spicy',()=>picks('spice=4')],['Rating 4+',()=>showShops(r=>r.rating>=4)],['Under 30 min',()=>showShops(r=>r.minutes<=30)],['Nearby',()=>showShops(r=>r.km<=3)]])
+  for(const[n,run]of[['All',()=>reload()],['Under ₹200',()=>picks('price=200')],['Spicy',()=>picks('spice=4')],['Rating 4+',()=>showShops(r=>r.rating>=4)],['Under 30 min',()=>nearest('minutes',30,'min')],['Nearby',()=>nearest('km',3,'km')]])
     $('chips').append(btn(n,run,'small'));
   profile();tab('home');await reload();cart(await get('/api/cart'));
   const[last]=await get('/api/orders');
@@ -1033,7 +1041,7 @@ $('gps').onclick=()=>{
   if(!isSecureContext||!navigator.geolocation)return alertBar('Location needs https or http://localhost.');
   alertBar('Finding your location…');
   navigator.geolocation.getCurrentPosition(
-    g=>api('/api/location',{lat:g.coords.latitude,lng:g.coords.longitude}).then(moved).catch(()=>alertBar('Got your location, but the server could not save it.')),
+    g=>api('/api/location',{lat:g.coords.latitude,lng:g.coords.longitude}).then(moved).catch(e=>alertBar('Location found, but not saved: '+(e?.error||e?.message||'no reason given'))),
     e=>alertBar({1:'Location blocked. Allow it from the address bar icon.',2:'Your device could not find its location. Turn on location services.',3:'Location timed out. Try again.'}[e.code]),
     {timeout:10000,maximumAge:60000});
 };
