@@ -1029,7 +1029,14 @@ $('veg').onclick=()=>{$('veg').classList.toggle('on');picks()};
 $('up').onclick=()=>tab('home');$('where').onclick=()=>tab('me');
 const moved=p=>{me=p;profile();reload();alertBar('Delivery location saved.')};
 $('save').onclick=()=>api('/api/location',{address:$('addr').value}).then(moved);
-$('gps').onclick=()=>navigator.geolocation.getCurrentPosition(g=>api('/api/location',{lat:g.coords.latitude,lng:g.coords.longitude}).then(moved),()=>alertBar('Location permission denied.'));
+$('gps').onclick=()=>{
+  if(!isSecureContext||!navigator.geolocation)return alertBar('Location needs https or http://localhost.');
+  alertBar('Finding your location…');
+  navigator.geolocation.getCurrentPosition(
+    g=>api('/api/location',{lat:g.coords.latitude,lng:g.coords.longitude}).then(moved).catch(()=>alertBar('Got your location, but the server could not save it.')),
+    e=>alertBar({1:'Location blocked. Allow it from the address bar icon.',2:'Your device could not find its location. Turn on location services.',3:'Location timed out. Try again.'}[e.code]),
+    {timeout:10000,maximumAge:60000});
+};
 $('close').onclick=()=>$('done').hidden=true;
 $('out').onclick=()=>{localStorage.removeItem('genie');location.reload()};
 
