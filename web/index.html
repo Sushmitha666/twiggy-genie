@@ -872,7 +872,7 @@ function art(item){
     d.textContent='';d.append(img);
   };
   const wiki=()=>wikiPhoto(name).then(src=>load(src,none));
-  if(/\b(kadai|kadhai|karahi)\s+paneer|paneer\s+(kadai|kadhai|karahi)\b/i.test(name))load(KADAI_PANEER,wiki);
+  if(/\b(kadai|kadhai|karahi)\s+paneer|paneer\s+(kadai|kadhai|karahi)\b/i.test(name)||wikiPage(name)==='Paneer')load(KADAI_PANEER,wiki);
   else load(typeof item==='object'?item?.image_url:null,wiki);
   return d;
 }
