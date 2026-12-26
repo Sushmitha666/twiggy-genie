@@ -460,6 +460,9 @@
     .nav-inner { gap: 12px; padding: 0; }
     nav { padding: 8px 12px; }
   }
+  .row .art { width: 52px; height: 44px; border-radius: 8px; flex-shrink: 0; margin-right: 10px; }
+  .row .art + * { margin-right: auto; }
+  .no-photo { height: 100%; display: grid; place-items: center; text-align: center; padding: 4px; font-size: 11px; font-weight: 700; color: #576860; }
 </style>
 </head>
 <body>
@@ -819,7 +822,7 @@ function cart(c){
     const row=el('div','','row'),q=el('span','','qty');
     const set=v=>api('/api/cart',{dish_id:i.dish_id,qty:v}).then(cart);
     q.append(btn('−',()=>set(i.qty-1)),' '+i.qty+' ',btn('+',()=>set(i.qty+1)));
-    row.append(el('span',i.name),q,el('span','₹'+i.amount));
+    row.append(art(i.name),el('span',i.name),q,el('span','₹'+i.amount));
     $('lines').append(row);
   }
   $('total').innerHTML=n?`<span>To Pay</span><span>₹${c.total}</span>`:'';
@@ -835,16 +838,40 @@ function bill(d){
   $('status').textContent='Arrives in about '+d.eta_minutes+' minutes.'+(d.over_budget?' Over your usual budget.':'');
 }
 
+// Dish keyword -> Wikipedia article. Most specific words come first.
+const WIKI=[['masala dosa','Masala_dosa'],['dosa','Dosa_(food)'],['idli','Idli'],['vada pav','Vada_pav'],['vada','Vada_(food)'],['uttapam','Uttapam'],['upma','Upma'],['pongal','Pongal_(dish)'],['poha','Poha_(food)'],
+['biryani','Biryani'],['pulao','Pilaf'],['curd rice','Curd_rice'],['lemon rice','Lemon_rice'],['fried rice','Fried_rice'],['khichdi','Khichdi'],['rajma','Rajma'],['rice','Cooked_rice'],
+['paneer tikka','Paneer_tikka'],['palak','Palak_paneer'],['butter masala','Paneer_makhani'],['paneer','Paneer'],['paratha','Paratha'],['naan','Naan'],['roti','Roti'],['chapati','Chapati'],['poori','Puri_(food)'],['puri','Puri_(food)'],['chole','Chana_masala'],['chana','Chana_masala'],['dal','Dal'],['sambar','Sambar_(dish)'],
+['pani puri','Panipuri'],['bhel','Bhelpuri'],['chaat','Chaat'],['samosa','Samosa'],['pakora','Pakora'],['pav bhaji','Pav_bhaji'],['dhokla','Dhokla'],['momo','Momo_(food)'],['noodle','Chow_mein'],['manchurian','Gobi_manchurian'],['pizza','Pizza'],['burger','Hamburger'],['sandwich','Sandwich'],['pasta','Pasta'],['salad','Salad'],['soup','Soup'],
+['butter chicken','Butter_chicken'],['tandoori','Tandoori_chicken'],['chicken','Chicken_curry'],['egg','Egg_curry'],['fish','Fish_curry'],['prawn','Prawn_curry'],
+['jamun','Gulab_jamun'],['rasmalai','Ras_malai'],['rasgulla','Rasgulla'],['jalebi','Jalebi'],['halwa','Halva'],['kheer','Kheer'],['lassi','Lassi'],['coffee','Indian_filter_coffee'],['chai','Masala_chai']];
+const photoCache={};
+// Ordered so that "Paneer Dosa" shows a dosa, not a block of paneer.
+function wikiPage(name){
+  const n=name.toLowerCase();
+  const has=k=>new RegExp('\\b'+k).test(n);
+  const base=['dosa','paratha','biryani','fried rice','pizza','sandwich','burger','momo','noodle'].find(has);
+  const hit=WIKI.find(([k])=>base&&!has('masala '+base)?k===base:has(k));
+  return hit?hit[1]:null;
+}
+function wikiPhoto(name){
+  const page=wikiPage(name);
+  if(!page)return Promise.resolve(null);
+  return photoCache[page]||=fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(page))
+    .then(r=>r.ok?r.json():null).then(d=>d?.thumbnail?.source||null)
+    .catch(()=>{delete photoCache[page];return null});
+}
 function art(item){
   const d=el('div','','art');
-  const map=window.PHOTO;
   const name=typeof item==='string'?item:item?.name||'';
-  const src=(typeof item==='object'&&item?.image_url)||(map&&(map[name]||map[name.toLowerCase()]));
-  if(src){
-    d.innerHTML='<img src="'+src+'" alt="'+name.replace(/"/g,'&quot;')+'">';
-  }else{
-    d.innerHTML='<div style="height:100%;display:grid;place-items:center;color:#576860;font-size:12px;font-weight:700;padding:8px;text-align:center">Add photo URL for '+(name||'dish')+'</div>';
-  }
+  const none=()=>{d.textContent='';d.append(el('span',name||'Dish','no-photo'))};
+  const load=(src,fallback)=>{
+    if(!src)return fallback();
+    const img=el('img');img.alt=name;img.loading='lazy';img.onerror=fallback;img.src=src;
+    d.textContent='';d.append(img);
+  };
+  const wiki=()=>wikiPhoto(name).then(src=>load(src,none));
+  load(typeof item==='object'?item?.image_url:null,wiki);
   return d;
 }
 
@@ -949,7 +976,7 @@ async function send(text){
           $('status').textContent='Order '+data.order_id+' placed.';past();$('done').hidden=false;
           $('when').textContent='Arriving in about '+data.eta_minutes+' minutes';$('bar').value=0;$('stage').textContent='Order placed';
           $('what').textContent='';
-          for(const i of data.items){const row=el('div','','row');row.append(el('span',i.qty+' × '+i.name),el('span','₹'+i.amount));$('what').append(row)}
+          for(const i of data.items){const row=el('div','','row');row.append(art(i.name),el('span',i.qty+' × '+i.name),el('span','₹'+i.amount));$('what').append(row)}
           $('what').append(el('div','Total ₹'+data.total,'total-line'));follow(data.order_id);
         }
       }
@@ -961,7 +988,7 @@ async function send(text){
 function recommend(d){
   const c=el('div','','panel');
   c.append(el('span','Genie Recommendation · Passed Allergy Checks','pill'));
-  for(const i of d.items){const r=el('div','','row');r.append(el('b',i.qty+' × '+i.name),el('b','₹'+i.amount));c.append(r)}
+  for(const i of d.items){const r=el('div','','row');r.append(art(i.name),el('b',i.qty+' × '+i.name),el('b','₹'+i.amount));c.append(r)}
   c.append(btn('View Cart & Approve →',()=>tab('cartp')));
   $('log').append(c);
 }
