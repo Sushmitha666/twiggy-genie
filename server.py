@@ -1,8 +1,8 @@
 import secrets
 from contextlib import asynccontextmanager
-from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
+from pydantic import BaseModel
 from mcp.server.fastmcp import FastMCP, Context
 from mcp.server.transport_security import TransportSecuritySettings
 import core, agent, json, os, logging
@@ -10,47 +10,63 @@ import core, agent, json, os, logging
 mcp = FastMCP("twiggy", stateless_http=True, json_response=True,
               transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False))
 
+class Dish(BaseModel):
+    id: str; name: str; veg_type: str; spice_level: int; allergens: list[str]
+    price: int; rating: float; restaurant_id: str; restaurant: str; eta_minutes: int
+
+class Line(BaseModel):
+    dish_id: str; name: str; qty: int; price: int; amount: int
+
+class Cart(BaseModel):
+    items: list[Line]; total: int
+
+class Preview(Cart):
+    confirmation_id: str; eta_minutes: int; over_budget: bool; needs_large_order_approval: bool
+
+class Order(Cart):
+    order_id: str; status: str; eta_minutes: int
+
 def me(ctx: Context):
     return core.user_for(ctx.request_context.request.headers.get("authorization", "")[7:])
 
 @mcp.tool()
 def search_restaurants(ctx: Context, query: str = "", cuisine: str = "", veg_only: bool = False, max_price: int | None = None,
-                       min_rating: float = 0, max_eta: int | None = None, min_spice: int = 1) -> list[dict[str, Any]]:
+                       min_rating: float = 0, max_eta: int | None = None, min_spice: int = 1) -> list[Dish]:
     """Find safe dishes from open restaurants. Already filtered for the user's diet and allergies."""
     return core.search(me(ctx)[1], query, cuisine, veg_only, max_price, min_rating, max_eta, min_spice)
 
 @mcp.tool()
-def get_menu(ctx: Context, restaurant_id: str) -> list[dict[str, Any]]:
+def get_menu(ctx: Context, restaurant_id: str) -> list[Dish]:
     """A restaurant's menu, showing only what this user can safely eat."""
     return core.menu(me(ctx)[1], restaurant_id)
 
 @mcp.tool()
-def add_to_cart(ctx: Context, dish_id: str, quantity: int = 1) -> dict[str, Any]:
+def add_to_cart(ctx: Context, dish_id: str, quantity: int = 1) -> Cart:
     """Set how many of a dish are in the cart. 0 removes it."""
     return core.add(*me(ctx), dish_id, quantity)
 
 @mcp.tool()
-def view_cart(ctx: Context) -> dict[str, Any]:
+def view_cart(ctx: Context) -> Cart:
     """Show the cart."""
     return core.cart(*me(ctx))
 
 @mcp.tool()
-def preview_order(ctx: Context) -> dict[str, Any]:
+def preview_order(ctx: Context) -> Preview:
     """Show the bill and get a confirmation_id. Show this to the user and wait for their yes."""
     return core.preview(*me(ctx))
 
 @mcp.tool()
-def place_order(ctx: Context, confirmation_id: str, approved_total: int | None = None) -> dict[str, Any]:
+def place_order(ctx: Context, confirmation_id: str, approved_total: int | None = None) -> Order:
     """Order only after the user says yes. Above ₹2000, pass the total they approved a second time."""
     return core.place(*me(ctx), confirmation_id, approved_total)
 
 @mcp.tool()
-def track_order(ctx: Context, order_id: str) -> dict[str, Any]:
+def track_order(ctx: Context, order_id: str) -> Order:
     """Where the order is now."""
     return core.track(me(ctx)[0], order_id)
 
 @mcp.tool()
-def cancel_order(ctx: Context, order_id: str) -> dict[str, Any]:
+def cancel_order(ctx: Context, order_id: str) -> Order:
     """Cancel before the kitchen starts."""
     return core.cancel(me(ctx)[0], order_id)
 
