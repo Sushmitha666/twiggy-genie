@@ -76,7 +76,8 @@ async function send(text){if(busy||!text.trim())return;busy=true;add('me',text);
     if(type=='cart')cart(data);
     if(type=='preview')bill(data);
     if(type=='order'){$('status').textContent='Order '+data.order_id+' placed.';past();follow(data.order_id)}}}}
- catch{add('genie','We lost the connection. Please send that again.')}busy=false}
+ catch{add('genie','We lost the connection. Please send that again.')}
+ if($('yes').hidden){const c=await api('/api/cart');if(c.items.length)cart(c)}busy=false}
 const stages={PLACED:'Order placed',ACCEPTED:'The kitchen has accepted it',PREPARING:'Your food is being cooked',OUT_FOR_DELIVERY:'Your rider is on the way',DELIVERED:'Delivered. Enjoy your meal!',CANCELLED:'Order cancelled'};
 async function follow(id){const r=await fetch('/api/orders/'+id+'/events',{headers:{authorization:'Bearer '+token}});if(!r.ok)return;
  const reader=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
