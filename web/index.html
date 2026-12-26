@@ -29,8 +29,9 @@ fieldset label{background:#fff;border:1.5px solid #14231d;border-radius:99px;pad
 #done>div{background:#fff;border-radius:16px;padding:28px;width:min(420px,100%);display:grid;gap:12px}#done p{margin:0}
 .tick{width:84px;height:84px;margin:auto;border-radius:50%;background:#f2b01e;font-size:48px;line-height:84px;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(0)}}@media(prefers-reduced-motion:reduce){.tick{animation:none}}#bar{width:100%;accent-color:#0f4d3a}
+.art{background:#fdf1d3;border-radius:8px;margin-bottom:6px}.art svg{display:block;width:100%;height:90px}
 </style>
-<header>Twiggy Genie<span id="safe"></span><button id="out" class="small" hidden>Log out</button></header>
+<header><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#f2b01e"/><path d="M7 16h18c-1 6-5 9-9 9s-8-3-9-9z" fill="#0f4d3a"/><path d="M12 12q-3-3 0-6m7 6q-3-3 0-6" stroke="#0f4d3a" stroke-width="2" fill="none"/></svg>Twiggy Genie<span id="safe"></span><button id="out" class="small" hidden>Log out</button></header>
 <section id="welcome">
  <h1>Hungry?<br>Food that fits you.</h1><p>Say what you feel like eating. Genie finds it, keeps your allergies off the plate, and orders only when you say yes.</p>
  <button type="button" id="start">Get started</button><button type="button" id="have" class="plain">I already have an account</button>
@@ -82,8 +83,19 @@ function cart(c){$('lines').textContent=c.items.length?'':'Nothing here yet.';$(
 function mode(m){const b=$('yes');b.hidden=!m;b.textContent=m=='yes'?'Yes, place this order':'Review bill';
  b.onclick=m=='yes'?()=>send('yes'):()=>api('/api/checkout',{}).then(bill)}
 function bill(d){cart(d);mode('yes');$('status').textContent='Arrives in about '+d.eta_minutes+' minutes.'+(d.over_budget?' This is over your usual budget.':'')}
+// Our own drawings, picked by the dish name. These are fixed strings, never user text.
+const bowl=(food)=>food+'<path d="M22 44h76c-3 20-19 30-38 30S25 64 22 44z" fill="#0f4d3a"/>';
+const dots=(color)=>[34,47,60,73,86].map((x,i)=>'<circle cx="'+x+'" cy="'+(i%2?36:42)+'" r="9" fill="'+color+'"/>').join('');
+const ART=[
+ [/dosa|roll|wrap|frankie/i,'<ellipse cx="60" cy="62" rx="50" ry="12" fill="#fff"/><path d="M14 62L96 18q14 4 8 18L30 68z" fill="#d9912b"/><path d="M30 56L92 24" stroke="#f6c566" stroke-width="5"/>'],
+ [/idli|vada|momo|puri|dhokla/i,'<ellipse cx="60" cy="58" rx="52" ry="18" fill="#0f4d3a"/><ellipse cx="40" cy="52" rx="19" ry="12" fill="#fffaf0"/><ellipse cx="79" cy="52" rx="19" ry="12" fill="#fffaf0"/><ellipse cx="60" cy="39" rx="19" ry="12" fill="#fff"/>'],
+ [/rice|biryani|khichdi|pulao|noodle/i,bowl('<path d="M28 45q32-44 64 0z" fill="#f6d77a"/><path d="M46 31l8 3m12-8l6 5m3 7l7 1" stroke="#c3341f" stroke-width="4"/>')],
+ [/jamun|rasmalai|halwa|kheer|custard|kulfi|cake|ice|lassi|shake|juice|coffee|tea/i,bowl(dots('#8a3b1f'))],
+ [/burger|pizza|sandwich|pav|bhature|naan|roti|paratha|dabeli/i,'<path d="M26 40q34-36 68 0z" fill="#d9912b"/><rect x="24" y="42" width="72" height="9" rx="4" fill="#3f8f4f"/><rect x="24" y="52" width="72" height="8" rx="3" fill="#c3341f"/><rect x="28" y="62" width="64" height="12" rx="6" fill="#d9912b"/>'],
+ [/./,bowl(dots('#c3341f'))]];
+function art(name){const d=el('div','','art');d.innerHTML='<svg viewBox="0 0 120 80" aria-hidden="true">'+ART.find(a=>a[0].test(name))[1]+'</svg>';return d}
 async function browse(query=''){const list=await api('/api/dishes?'+query);$('dishes').textContent=list.length?'':'Nothing safe matches right now.';
- for(const d of list){const c=el('div','','card');c.append(el('b',d.name),el('small',d.restaurant),el('small','★ '+d.rating+' · '+d.eta_minutes+' min '+(d.spice_level>3?'· 🌶 spicy':'')),el('span','₹'+d.price),
+ for(const d of list){const c=el('div','','card');c.append(art(d.name),el('b',d.name),el('small',d.restaurant),el('small','★ '+d.rating+' · '+d.eta_minutes+' min '+(d.spice_level>3?'· 🌶 spicy':'')),el('span','₹'+d.price),
   btn('Add',()=>api('/api/cart',{dish_id:d.id,qty:1}).then(cart)));$('dishes').append(c)}}
 async function past(){const list=await api('/api/orders');if(!list.length)return;$('past').textContent='';
  for(const o of list){const row=el('div','','row');row.append(el('span',o.items.map(i=>i.qty+' × '+i.name).join(', ')),btn('Order again',()=>api('/api/orders/'+o.order_id+'/again',{}).then(cart),'small'));$('past').append(row)}}
