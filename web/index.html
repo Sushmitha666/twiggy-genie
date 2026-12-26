@@ -873,7 +873,7 @@ function art(item){
   };
   const wiki=()=>wikiPhoto(name).then(src=>load(src,none));
   if(/\b(kadai|kadhai|karahi)\s+paneer|paneer\s+(kadai|kadhai|karahi)\b/i.test(name)||wikiPage(name)==='Paneer')load(KADAI_PANEER,wiki);
-  else load(typeof item==='object'&&wikiPage(name)!=='Dal_makhani'?item?.image_url:null,wiki);
+  else load(typeof item==='object'&&!['Dal_makhani','Vada_pav'].includes(wikiPage(name))?item?.image_url:null,wiki);
   return d;
 }
 
