@@ -947,6 +947,7 @@ function profile(){
 async function reload(){$('title2').textContent='Restaurants near you';shops=await get('/api/restaurants');showShops();picks()}
 async function enter(){
   try{me=await get('/api/me')}catch{localStorage.removeItem('genie');return}
+  try{const a=localStorage.getItem('genie-address:'+(me.email||'me'));if(a)me.address=a}catch{}
   localStorage.setItem('genie',token);
   $('welcome').hidden=$('join').hidden=true;
   $('app').hidden=false;document.querySelector('nav').hidden=false;
@@ -1033,14 +1034,22 @@ for(const b of document.querySelectorAll('nav button'))b.onclick=()=>tab(b.datas
 $('veg').onclick=()=>{$('veg').classList.toggle('on');picks()};
 $('up').onclick=()=>tab('home');$('where').onclick=()=>tab('me');
 const moved=p=>{me=p;profile();reload();alertBar('Delivery location saved.')};
-$('save').onclick=()=>api('/api/location',{address:$('addr').value}).then(moved);
+const locKey=()=>'genie-address:'+(me.email||'me');
+function setAddress(a){
+  me={...me,address:a};
+  try{localStorage.setItem(locKey(),a)}catch{}
+  profile();alertBar('Delivery location saved.');
+}
+$('save').onclick=()=>{const a=$('addr').value.trim();if(a)setAddress(a);else alertBar('Type an address first.')};
 $('gps').onclick=()=>{
   if(!isSecureContext||!navigator.geolocation)return alertBar('Location needs https or http://localhost.');
   alertBar('Finding your location…');
-  navigator.geolocation.getCurrentPosition(
-    g=>api('/api/location',{lat:g.coords.latitude,lng:g.coords.longitude}).then(moved).catch(e=>alertBar('Location found, but not saved: '+(e?.error||e?.message||'no reason given'))),
-    e=>alertBar({1:'Location blocked. Allow it from the address bar icon.',2:'Your device could not find its location. Turn on location services.',3:'Location timed out. Try again.'}[e.code]),
-    {timeout:10000,maximumAge:60000});
+  navigator.geolocation.getCurrentPosition(async g=>{
+    const{latitude:lat,longitude:lon}=g.coords;
+    let a=lat.toFixed(5)+', '+lon.toFixed(5);
+    try{const r=await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon);if(r.ok)a=(await r.json()).display_name||a}catch{}
+    setAddress(a);
+  },e=>alertBar({1:'Location blocked. Allow it from the address bar icon.',2:'Turn on your device location services.',3:'Location timed out. Try again.'}[e.code]),{timeout:10000,maximumAge:60000});
 };
 $('close').onclick=()=>$('done').hidden=true;
 $('out').onclick=()=>{localStorage.removeItem('genie');location.reload()};
