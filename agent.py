@@ -1,5 +1,5 @@
 """Genie talks to Twiggy only through the MCP tools. The model never gets place_order: only your yes can order."""
-import json, os, re, httpx
+import asyncio, json, os, re, httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
@@ -7,11 +7,17 @@ LLM = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
 YES = re.compile(r"\s*(yes|yes please|confirm|place it|place the order|haan|ha|haan ji)[.!]*\s*", re.I)
 SESSIONS = {}  # token -> {"chat": [...], "pending": preview}
 
+USAGE = []  # token counts, read by eval.py
+
 async def think(messages, tools):
     async with httpx.AsyncClient(timeout=60) as http:
-        r = await http.post(LLM, headers={"Authorization": f"Bearer {os.environ['GEMINI_API_KEY']}"},
-                            json={"model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), "messages": messages, "tools": tools})
+        for wait in (5, 20, 40, 0):   # free tier: wait out "too many requests" and brief outages
+            r = await http.post(LLM, headers={"Authorization": f"Bearer {os.environ['GEMINI_API_KEY']}"},
+                                json={"model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"), "messages": messages, "tools": tools})
+            if r.status_code not in (429, 503) or not wait: break
+            await asyncio.sleep(wait)
         r.raise_for_status()
+        USAGE.append(r.json().get("usage", {}))
         return r.json()["choices"][0]["message"]
 
 async def call(mcp, name, args):
