@@ -2,3 +2,4 @@ fastapi
 uvicorn
 mcp>=1.12,<2
 httpx
+psycopg[binary]

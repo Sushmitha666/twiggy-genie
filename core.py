@@ -13,14 +13,31 @@ NAME_HINTS = {"dairy": r"paneer|butter|cheese|curd|ghee|cream|lassi|kulfi", "pea
 ALIASES = {"peanuts": "peanut", "milk": "dairy", "lactose": "dairy", "eggs": "egg", "soya": "soy",
            "nuts": "tree_nut", "tree nuts": "tree_nut", "wheat": "gluten", "prawns": "shellfish"}
 
-db = sqlite3.connect(os.getenv("DB", "twiggy.db"), check_same_thread=False, isolation_level=None)
-db.executescript("""
+URL = os.getenv("DATABASE_URL")   # Postgres when deployed, a local SQLite file otherwise
+SCHEMA = """
 create table if not exists users(id integer primary key, email text unique, pw text, token text unique, profile text);
 create table if not exists carts(user_id integer, dish_id text, qty integer, primary key(user_id, dish_id));
-create table if not exists previews(id text primary key, user_id integer, cart text, total integer, expires real, used integer default 0);
-create table if not exists orders(id text primary key, user_id integer, items text, total integer, eta integer, created real, cancelled integer default 0);
-""")
-q = lambda sql, *a: db.execute(sql, a).fetchall()
+create table if not exists previews(id text primary key, user_id integer, cart text, total integer, expires double precision, used integer default 0);
+create table if not exists orders(id text primary key, user_id integer, items text, total integer, eta integer, created double precision, cancelled integer default 0)
+"""
+
+def connect():
+    if not URL: return sqlite3.connect(os.getenv("DB", "twiggy.db"), check_same_thread=False, isolation_level=None)
+    import psycopg
+    return psycopg.connect(URL, autocommit=True, prepare_threshold=None)
+
+def q(sql, *a):
+    global db
+    if URL: sql = sql.replace("?", "%s")
+    try: cur = db.execute(sql, a)
+    except Exception:
+        if not (URL and (db.closed or db.broken)): raise
+        db = connect(); cur = db.execute(sql, a)   # the hosted database drops idle connections
+    return cur.fetchall() if cur.description else []
+
+db = connect()
+for statement in SCHEMA.split(";"):
+    q(statement.replace("id integer primary key,", "id serial primary key,") if URL else statement)
 digest = lambda s: hashlib.sha256(s.encode()).hexdigest()
 
 class Refused(ValueError):
@@ -122,7 +139,7 @@ def add(uid, p, dish_id, qty=1):
         _, r = check(p, dish_id)
         if any(DISHES[l["dish_id"]]["restaurant_id"] != r["id"] for l in cart(uid, p)["items"]):
             raise Refused("Your cart has food from another restaurant. Remove it first.")
-        q("insert or replace into carts values(?,?,?)", uid, dish_id, qty)
+        q("insert into carts values(?,?,?) on conflict(user_id,dish_id) do update set qty=excluded.qty", uid, dish_id, qty)
     else: q("delete from carts where user_id=? and dish_id=?", uid, dish_id)
     return cart(uid, p)
 
