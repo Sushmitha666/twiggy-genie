@@ -25,3 +25,20 @@ Genie asks one question when the request is too vague or the named dish is unava
 
 ## Simplifications
 Delivery time is preparation time plus straight-line distance at 20 km/h. Order status moves one step every 30 seconds.
+
+## Data model
+| Table | Holds | Key points |
+|---|---|---|
+| users | email, password hash, token hash, profile | salted PBKDF2; token stored only as a hash |
+| carts | user_id, dish_id, qty | one row per dish per user |
+| previews | id, user_id, cart copy, total, expires, used | the confirmation id |
+| orders | id, user_id, items, total, eta, created, cancelled | status is worked out from the time passed |
+
+Restaurants and dishes are read from the dataset files in `data/`.
+
+## Trade-offs
+- One `core.py` for all rules: easy to check, but it will need splitting as it grows.
+- Rules in code over prompts: less flexible, but a model cannot talk its way past them.
+- Plain HTML with no build step: simple to deploy, harder to maintain than components.
+- Chat history in memory: simple, but lost on restart and limited to one server.
+- Free hosting: no cost, but it can sleep when idle.

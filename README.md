@@ -8,10 +8,37 @@ Sign up with your diet, allergies, city and budget. Ask in your own words. Genie
 
 ## Also built
 - **Live order tracking:** each stage appears in the chat (Server-Sent Events).
-- **Voice ordering:** tap Speak in Chrome; Genie reads its reply aloud.
+- **Voice ordering:** tap the mic in Chrome; Genie reads its reply aloud.
 - **Hinglish:** ask in Hindi written in English letters.
 - **Time-of-day greeting**, past orders and one-tap reorder.
-  
+
+## Setup settings
+Copy `.env.example` to see every setting. Put real values in your shell or host, never in the repo.
+
+## Test login
+On the live site choose "I already have an account": `demo@twiggy.test` / `demo-pass-2026` (vegetarian, peanut allergy, Bengaluru).
+
+## Feature status
+| Item | Status |
+|---|---|
+| M1 sign up, log in, profile | Done |
+| M2 search, menus, carts, order lifecycle | Done |
+| M3 MCP server, 8 tools | Done, tried in MCP Inspector |
+| M4 Genie agent | Done |
+| M5 guardrails in code | Done |
+| M6 eval script | Done, results below |
+| G1 live tool trace | Tool steps stream; reply text arrives whole |
+| G2 preference memory | Partly: past orders and one-tap reorder, not used by Genie in chat |
+| G3 live order tracking | Done (Server-Sent Events) |
+| Bonus: voice, Hinglish | Done; voice needs a supporting browser such as Chrome |
+| Bonus: group orders, weather | Not built |
+
+## AI usage log
+- Claude (Anthropic) wrote most of the code, tests and documents through chat, and proposed the safety design.
+- Gemini was used for screen mockups, and Gemini 3.5 Flash-Lite powers Genie.
+- I set up GitHub, Render, Neon and the Gemini key, chose the screen designs, ran the evals, tested the live site and MCP Inspector, and reported bugs that were then fixed (a spoken yes not ordering, a missing order button).
+- Some dish photos come from my AI mockups; others were collected from the web and are not mine.
+
 ## Get a test token
     curl -X POST https://twiggy-genie-17u7.onrender.com/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 
